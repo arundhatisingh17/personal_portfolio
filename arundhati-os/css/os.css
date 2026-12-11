@@ -115,3 +115,23 @@ a.btn{text-decoration:none;color:var(--ink);display:inline-block}
 .sk{padding:10px 0 4px;border-top:2px dashed rgba(59,42,51,.25)}
 .sk:first-child{border-top:0;padding-top:0}
 .sk b{font:500 15px "Pixelify Sans",monospace;display:block;margin-bottom:6px}
+/* loading-screen cat: a 24x24 pixel grid shown at 3 screen pixels per cell so edges stay crisp */
+#bootcat{position:relative;width:72px;height:72px}
+#bootcat svg{width:72px;height:72px;display:block}
+#bootcat .mid,#bootcat .meow{display:none}
+#bootcat.open .sit{display:none}
+#bootcat.open .mid{display:block}
+#bootcat .meow{position:absolute;left:64px;top:-10px;background:#fff;border:2px solid var(--ink);border-radius:10px 10px 10px 2px;padding:0 8px;font:500 15px "Pixelify Sans",monospace;white-space:nowrap}
+#bootcat.open .meow{display:block}
+/* Touch screens: the window buttons were only 20px wide, too small to tap. Make them finger-sized. */
+@media (max-width:640px),(pointer:coarse){
+ .tb{padding:6px 8px;gap:10px}
+ .tb button{position:relative;width:30px;height:30px;font-size:19px;line-height:27px}
+ .tb button::after{content:"";position:absolute;inset:-8px}
+}
+@media (max-width:640px){.tb{touch-action:manipulation;cursor:default}}
+/* Old-school pixel pointer, for devices with a mouse only. The hand shows over anything clickable. */
+@media (hover:hover) and (pointer:fine){
+ *{cursor:url("../assets/cursor-arrow.png") 0 0,auto!important;cursor:image-set(url("../assets/cursor-arrow.png") 1x,url("../assets/cursor-arrow@2x.png") 2x) 0 0,auto!important}
+ a,a *,button,button *,.ic,.ic *,#boot,#boot *,#sleep,#sleep *{cursor:url("../assets/cursor-hand.png") 9 0,pointer!important;cursor:image-set(url("../assets/cursor-hand.png") 1x,url("../assets/cursor-hand@2x.png") 2x) 9 0,pointer!important}
+}
