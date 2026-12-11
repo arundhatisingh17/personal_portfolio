@@ -244,8 +244,38 @@ function startWallpaper(animate = true) {
 }
 
 /* ---------- boot ---------- */
+// On computers the site opens with about_me.txt and projects/ set diagonally (see welcome()).
 // Set to false to start with an empty desktop on every screen size.
-const OPEN_PORTRAIT_ON_LOAD = true;
+const OPEN_ON_LOAD = true;
+// about_me.txt sits up and to the left; projects/ sits down and to the right, in front,
+// covering only about_me's bottom-right corner. The pair is centred in the free space
+// beside the desktop icons and above the taskbar. On small screens the overlap grows so
+// both windows still fit.
+function welcome() {
+  const a = APPS.about(), p = APPS.projects();
+  cascade = 0;
+  const set = [];
+  const place = (w, x, y) => { w.style.left = Math.round(x) + "px"; w.style.top = Math.round(y) + "px"; fit(w); set.push(w.style.left + w.style.top); };
+  const lay = () => {
+    // If someone has already dragged either window, leave them where they are.
+    if (set.length && (set[0] !== a.style.left + a.style.top || set[1] !== p.style.left + p.style.top)) return;
+    set.length = 0;
+    const wa = a.offsetWidth, ha = a.offsetHeight, wp = p.offsetWidth, hp = p.offsetHeight;
+    // Room to the right of and below each window for its stacked shadow.
+    const T = 16, B = $("#bar").getBoundingClientRect().top - 24, R = innerWidth - 28;
+    let L = $("#icons").getBoundingClientRect().right + 28;
+    let ox = 44, oy = 110;                         // preferred overlap, across and down
+    if (wa + wp - ox > R - L) L = 16;              // narrow screen: let the pair cover the icons
+    ox = Math.max(ox, wa + wp - (R - L));
+    oy = Math.max(oy, ha + hp - (B - T));
+    const x = L + Math.max(0, (R - L - (wa + wp - ox)) / 2);
+    const y = T + Math.max(0, (B - T - (ha + hp - oy)) / 2);
+    place(a, x, y); place(p, x + wa - ox, y + ha - oy);
+  };
+  lay();
+  // Window heights can change once the pixel fonts arrive, so lay them out again then.
+  if (document.fonts) document.fonts.ready.then(lay);
+}
 // A link such as /#projects or /#plain opens that app straight away.
 function openFromHash() {
   const h = location.hash.slice(1);
@@ -261,8 +291,8 @@ function boot() {
     if (!b.isConnected) return;
     clearInterval(iv); clearInterval(meow); b.remove(); startWallpaper();
     if (location.hash.length > 1) openFromHash();
-    // On computers the portrait draws itself as a welcome. Phones start with a clear desktop.
-    else if (OPEN_PORTRAIT_ON_LOAD && innerWidth >= 760) APPS.portrait({ x: innerWidth - Math.min(420, innerWidth - 56) - 36 - 44, y: 26 });
+    // On computers about_me.txt and projects/ open as a welcome. Phones start with a clear desktop.
+    else if (OPEN_ON_LOAD && innerWidth >= 760) welcome();
   };
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
   b.onclick = done;
