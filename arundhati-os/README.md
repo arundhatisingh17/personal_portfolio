@@ -38,12 +38,16 @@ Links such as `/#projects`, `/#portrait` or `/#plain` open that app directly.
 
 ## Deploying
 
-The site is hosted on GitHub Pages at https://www.arundhatisingh.com. Pages serves the `gh-pages` branch, which holds only the contents of this folder.
+The site is hosted on GitHub Pages at https://arundhatisingh17.github.io/personal_portfolio/. Pages serves the `gh-pages` branch, which holds only the contents of this folder.
 
 To publish changes, commit them on the `arundhati-os` branch, then from the repository root run:
 
 ```bash
-git subtree push --prefix arundhati-os origin gh-pages
+git push origin "$(git subtree split --prefix arundhati-os HEAD):refs/heads/gh-pages"
 ```
 
-The `CNAME` file keeps the custom domain attached. `.nojekyll` tells GitHub to serve the files as they are.
+`.nojekyll` tells GitHub to serve the files as they are.
+
+### Custom domain
+
+`www.arundhatisingh.com` already points at GitHub Pages, but GitHub reports the domain as claimed by another Pages site. Once it is verified under this account (GitHub Settings, Pages, Add a domain), add a `CNAME` file here containing `www.arundhatisingh.com` and publish again.
