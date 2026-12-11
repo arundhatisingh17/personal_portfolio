@@ -1,7 +1,7 @@
 /* Draws the photo in assets/portrait-source.webp as coloured text symbols. */
 const RAMP=" .:-+=?*%#@";
 const PHOTO={src:"assets/portrait-source.webp",ref:[764,576],crop:[190,110,410,410]};
-const INK={b:"rgba(120,142,232,.8)",c:"rgba(255,249,238,.92)",o:"rgba(72,146,196,.9)",v:"#4f8a5f",V:"#2c6a48",t:"rgba(126,92,98,.88)",T:"#5a3b47",n:"rgba(216,126,54,.88)",s:"#4666dc",d:"#8a6a8c",f:"#3b2433",l:"#9a4a86",w:"#fffaf0",h:"#2a1832",g:"#12976a",k:"#fffaf0"};
+const INK={b:"rgba(120,142,232,.8)",c:"rgba(255,249,238,.92)",o:"rgba(72,146,196,.9)",v:"#4f8a5f",V:"#2c6a48",t:"rgba(126,92,98,.88)",T:"#5a3b47",n:"rgba(216,126,54,.88)",s:"#4666dc",d:"#a88fae",f:"#6e4f69",l:"#9a4a86",w:"#fffaf0",h:"#2a1832",g:"#12976a",k:"#fffaf0"};
 const BOLD={f:1,w:1,k:1},RANGE={b:[1,4],c:[1,4],o:[2,5],v:[4,9],V:[5,10],t:[3,8],T:[5,9],n:[1,5],s:[2,6],d:[5,7],h:[7,10],g:[4,8]};
 let photoA=null;
 const mkc=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return c},c01=v=>Math.max(0,Math.min(1,v));
