@@ -1,0 +1,117 @@
+:root{--ink:#3b2a33;--cream:#fbf1de;--cream2:#f3e3c7;--coral:#ee6a4a;--peach:#f6a65a;--mauve:#d9b8cf;--mauve2:#cfa8c4;--pink:#f4b6c2;--lilac:#b9a3e3;--sky:#a9d4e8;--mint:#b8e3c4;--butter:#f5d77a;--sage:#bcd08c;--bar:calc(46px + env(safe-area-inset-bottom,0px));--vanilla:#f7e9bd}
+*{box-sizing:border-box;font-variant-ligatures:none!important}
+html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:var(--mauve);color:var(--ink);font-family:Nunito,system-ui,sans-serif}
+.px{font-family:"Pixelify Sans",monospace}
+#desk{position:fixed;inset:0 0 var(--bar) 0;background:
+ radial-gradient(circle at 1px 1px,rgba(59,42,51,.13) 1px,transparent 0) 0 0/22px 22px,var(--mauve)}
+#wall{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
+.pcv{display:block;margin:0 auto;background:var(--mauve);border:2px solid var(--ink);border-radius:4px}
+.sym{font:400 19px VT323,monospace;letter-spacing:1px}
+.cap{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font:400 14px "Pixelify Sans",monospace}
+#icons{position:absolute;left:18px;top:18px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,86px);gap:6px 10px;height:calc(100% - 36px)}
+.ic{all:unset;cursor:pointer;width:84px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;border-radius:6px;text-align:center}
+.ic svg{width:48px;height:48px;image-rendering:pixelated}
+.ic span{font:400 13px "Pixelify Sans",monospace;line-height:1.15;padding:1px 4px;border-radius:3px}
+.ic:hover span,.ic:focus-visible span{background:var(--ink);color:var(--cream)}
+#icons .ic span{background:var(--vanilla);box-shadow:0 0 0 1.5px rgba(59,42,51,.3)}
+#icons .ic:hover span,#icons .ic:focus-visible span{background:var(--ink);color:var(--cream)}
+.note{position:absolute;left:120px;bottom:24px;background:var(--butter);border:2px solid var(--ink);padding:10px 14px;font:400 15px "Pixelify Sans",monospace;transform:rotate(-2deg);box-shadow:3px 3px 0 var(--ink)}
+.win{position:absolute;max-height:calc(100dvh - var(--bar) - 16px);background:var(--cream);border:2px solid var(--ink);border-radius:12px;box-shadow:5px 5px 0 0 var(--sage),5px 5px 0 2px var(--ink),10px 10px 0 0 var(--lilac),10px 10px 0 2px var(--ink);min-width:240px;display:flex;flex-direction:column;overflow:hidden;animation:pop .18s ease-out}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+.tb{display:flex;align-items:center;gap:7px;background:var(--tb,var(--pink));color:var(--ink);border-bottom:2px solid var(--ink);padding:5px 8px;cursor:grab;user-select:none;touch-action:none}
+.win.blur{box-shadow:4px 4px 0 var(--ink)}
+.win.blur .tb{background:var(--cream2)}
+.tb i{width:11px;height:11px;border:2px solid var(--ink);border-radius:50%;background:var(--cream);flex:none}
+.tb b{font:500 15px "Pixelify Sans",monospace;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb button{all:unset;cursor:pointer;width:16px;height:16px;background:var(--cream);border:2px solid var(--ink);border-radius:50%;color:var(--ink);font:500 12px/15px "Pixelify Sans",monospace;text-align:center;flex:none}
+.tb button:hover,.tb button:focus-visible{background:var(--butter)}
+.tb button[data-a="x"]:hover{background:var(--coral)}
+.body{padding:16px;overflow:auto;font-size:15px;line-height:1.6;scrollbar-color:var(--lilac) var(--sage)}
+.body::-webkit-scrollbar{width:14px}
+.body::-webkit-scrollbar-track{background:var(--sage);border-left:2px solid var(--ink)}
+.body::-webkit-scrollbar-thumb{background:var(--lilac);border:2px solid var(--ink);border-radius:8px}
+.body h3{margin:0 0 6px;font:500 20px "Pixelify Sans",monospace}
+.tag{display:inline-block;font:400 13px "Pixelify Sans",monospace;background:var(--cream2);border:1.5px solid var(--ink);border-radius:4px;padding:0 6px;margin:0 6px 6px 0}
+.btn{all:unset;cursor:pointer;font:500 15px "Pixelify Sans",monospace;background:var(--cream);border:2px solid var(--ink);border-radius:5px;padding:4px 14px;box-shadow:2px 2px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:none}
+.btn.hot{background:var(--butter)}
+.links{margin-top:14px;border-top:2px dashed var(--ink);padding-top:10px}
+.links p{margin:0 0 6px}
+.links dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0}
+.links dt{font:400 13px "Pixelify Sans",monospace;opacity:.7;padding-top:2px}
+.links dd{margin:0;overflow-wrap:anywhere}
+.links a{color:var(--ink);text-decoration-color:var(--coral);text-decoration-thickness:2px;text-underline-offset:3px}
+.links a:hover,.links a:focus-visible{background:var(--butter)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.grid .ic{width:auto}
+.grid .ic span{font-size:12px}
+.about{display:flex;gap:16px;align-items:flex-start}
+.about img{width:120px;height:120px;object-fit:cover;border:2px solid var(--ink);border-radius:6px;image-rendering:auto}
+.player .scr{background:var(--ink);color:var(--mint);font:400 20px VT323,monospace;padding:8px 10px;border-radius:4px}
+.bar{height:10px;border:2px solid var(--ink);border-radius:5px;background:var(--cream2);margin:12px 0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--lilac);transition:width .3s linear}
+#bar{position:fixed;left:0;right:0;bottom:0;margin:0;height:var(--bar);background:var(--cream);border-top:2px solid var(--ink);display:flex;align-items:center;gap:8px;padding:0 8px env(safe-area-inset-bottom,0px);z-index:9999}
+#start{all:unset;cursor:pointer;font:500 16px "Pixelify Sans",monospace;background:var(--vanilla);color:var(--ink);border:2px solid var(--ink);border-radius:6px;padding:3px 12px;box-shadow:2px 2px 0 var(--ink)}
+#tasks{flex:1;display:flex;gap:6px;overflow:hidden}
+#tasks button{all:unset;cursor:pointer;font:400 13px "Pixelify Sans",monospace;border:2px solid var(--ink);border-radius:5px;padding:2px 10px;background:var(--cream2);white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+#tasks button.on{background:var(--pink)}
+#pet{all:unset;cursor:pointer;width:34px;height:34px;position:relative}
+#pet svg{width:34px;height:34px}
+#pet .zz{position:absolute;right:-6px;top:-14px;font:400 13px "Pixelify Sans",monospace;animation:zz 2s infinite}
+@keyframes zz{50%{transform:translateY(-4px);opacity:.4}}
+#pet .say{position:absolute;bottom:40px;right:-10px;background:var(--cream);border:2px solid var(--ink);border-radius:6px;padding:2px 8px;font:400 14px "Pixelify Sans",monospace;white-space:nowrap}
+#clock{font:400 20px VT323,monospace;min-width:70px;text-align:right}
+#menu{position:fixed;left:8px;bottom:calc(var(--bar) + 6px);width:230px;background:var(--cream);border:2px solid var(--ink);border-radius:8px;box-shadow:4px 4px 0 var(--ink);z-index:10000;overflow:hidden}
+#menu header{background:var(--lilac);border-bottom:2px solid var(--ink);padding:10px 12px;font:500 18px "Pixelify Sans",monospace}
+#menu button{all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-box;padding:7px 14px;font:400 15px "Pixelify Sans",monospace}
+#menu button:hover,#menu button:focus-visible{background:var(--pink)}
+#boot,#sleep{position:fixed;inset:0;background:var(--cream);z-index:20000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer}
+#boot h1,#sleep h1{margin:0;font:500 44px "Pixelify Sans",monospace}
+#boot p,#sleep p{margin:0;font:400 20px VT323,monospace}
+#boot .bar{width:260px}
+@media (max-width:640px){
+ #icons{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none;height:auto;right:18px}
+ .ic{width:auto}
+ .note{display:none}
+ .win{left:8px!important;right:8px;width:auto!important;top:12px!important;max-height:calc(100dvh - var(--bar) - 30px)}
+ #tasks button{max-width:90px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- additions for the real site ---------- */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.win:focus{outline:none}
+.btn:focus-visible,.ic:focus-visible,.tb button:focus-visible,#start:focus-visible,#tasks button:focus-visible,#menu button:focus-visible,#plainbtn:focus-visible,#pet:focus-visible{outline:3px solid #6a55c8;outline-offset:2px}
+a.btn{text-decoration:none;color:var(--ink);display:inline-block}
+.body p{margin:0 0 10px}
+.body a:not(.btn){color:var(--ink);text-decoration-color:var(--coral);text-decoration-thickness:2px;text-underline-offset:3px}
+.meta{font:400 13px "Pixelify Sans",monospace;opacity:.78;margin:0 0 8px}
+.h4{font:500 15px "Pixelify Sans",monospace;margin:14px 0 6px}
+.links2{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.xp{list-style:none;margin:0;padding:0}
+.xp li{padding:10px 0;border-top:2px dashed rgba(59,42,51,.25)}
+.xp li:first-child{border-top:0;padding-top:0}
+.xp b{font:500 16px "Pixelify Sans",monospace;display:block}
+.xp i{font:400 13px "Pixelify Sans",monospace;font-style:normal;opacity:.78;display:block;margin:1px 0 4px}
+#plainbtn{all:unset;cursor:pointer;font:400 13px "Pixelify Sans",monospace;border:2px solid var(--ink);border-radius:5px;padding:2px 10px;background:var(--cream2);white-space:nowrap}
+#plainbtn:hover{background:var(--butter)}
+#plain{position:fixed;inset:0;z-index:15000;background:var(--cream);overflow:auto;padding:28px 20px 70px}
+#plain[hidden]{display:none}
+#plain .wrap{max-width:720px;margin:0 auto;font-size:16px;line-height:1.65}
+#plain h1{font:500 34px "Pixelify Sans",monospace;margin:0 0 4px}
+#plain h2{font:500 22px "Pixelify Sans",monospace;margin:30px 0 8px;border-bottom:2px solid var(--ink);padding-bottom:4px}
+#plain h3{font:500 17px "Pixelify Sans",monospace;margin:18px 0 2px}
+#plain p{margin:0 0 8px}
+#plain a{color:var(--ink);text-decoration-color:var(--coral);text-decoration-thickness:2px;text-underline-offset:3px}
+#plain .back{float:right;margin:0 0 12px 12px}
+.nojs{position:fixed;inset:0;z-index:30000;background:var(--cream);padding:32px;overflow:auto;font-size:17px;line-height:1.6}
+@media (max-width:640px){#plainbtn span{display:none}}
+
+.body{min-height:0;flex:0 1 auto}
+.tag+p,.tag+.links2{margin-top:6px}
+.grid .ic span{overflow-wrap:anywhere;max-width:100%}
+/* On phones the portrait is the first icon, since it does not open by itself there. */
+@media (max-width:640px){#icons .ic[data-app="portrait"]{order:-1}}
+.sk{padding:10px 0 4px;border-top:2px dashed rgba(59,42,51,.25)}
+.sk:first-child{border-top:0;padding-top:0}
+.sk b{font:500 15px "Pixelify Sans",monospace;display:block;margin-bottom:6px}

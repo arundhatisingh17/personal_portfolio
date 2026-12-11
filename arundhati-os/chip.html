@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chip viewer · Arundhati Singh</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090c;--ink:#e8e4da;--dim:#8a877f;--trace:#c98a4b;--sig:#47d6b0}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;overflow:hidden;overflow:clip}
+body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:14px 18px 10px;gap:8px}
+header h1{margin:0;font-weight:500;font-size:19px}
+header p{margin:3px 0 0;font:400 12px "JetBrains Mono",monospace;color:var(--dim)}
+.stage{min-height:0;display:flex;align-items:center;justify-content:center}
+svg{width:100%;height:100%}
+.blk{cursor:pointer;transition:filter .25s}
+.blk:hover,.blk:focus-visible{filter:drop-shadow(0 0 10px var(--c));outline:none}
+.blk .base{fill:var(--c);fill-opacity:.1;stroke:var(--c);stroke-width:1.2}
+.blk .nm{font:500 15px "JetBrains Mono",monospace;fill:var(--ink)}
+.blk .sb{font:400 11px "JetBrains Mono",monospace;fill:var(--dim)}
+.wire{fill:none;stroke:var(--trace);stroke-width:1.4;stroke-opacity:.55}
+.pad{fill:#1a1c20;stroke:var(--trace);stroke-opacity:.5}
+.hint{text-align:right;font:400 11px "JetBrains Mono",monospace;color:#6a6862}
+aside{position:absolute;right:0;top:0;bottom:0;width:min(340px,92vw);background:#0d1014;border-left:1px solid #23262c;padding:22px;transform:translateX(105%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility .3s;overflow:auto}
+aside.open{transform:none;visibility:visible}
+aside h2{margin:0 0 4px;font-weight:500;font-size:20px;padding-right:24px}
+aside .meta{font:400 11px "JetBrains Mono",monospace;color:var(--dim);margin:0 0 10px}
+aside .tag{display:inline-block;font:400 11px "JetBrains Mono",monospace;color:var(--dim);border:1px solid #2a2d33;border-radius:4px;padding:2px 7px;margin:0 6px 6px 0}
+aside p{color:#c9c5bb;line-height:1.55;font-size:14px;margin:8px 0}
+aside a{color:var(--sig)}
+aside button{all:unset;cursor:pointer;position:absolute;top:14px;right:16px;color:var(--dim);font:400 18px "JetBrains Mono",monospace}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Arundhati Singh</h1>
+  <p>my projects as blocks on a chip · click one</p>
+</header>
+<main class="stage">
+<svg id="die" viewBox="0 0 1000 620" role="img" aria-label="A chip floorplan where each block is a project">
+<rect x="40" y="30" width="920" height="560" rx="6" fill="#0b0e12" stroke="#2b2e34"/>
+<g id="pads"></g>
+<g id="wires">
+  <path class="wire" d="M40 180 H90"/>
+  <path class="wire" d="M340 180 H355 V300 H370"/>
+  <path class="wire" d="M340 365 H370"/>
+  <path class="wire" d="M340 500 H370"/>
+  <path class="wire" d="M455 220 V250"/>
+  <path class="wire" d="M540 150 H570"/>
+  <path class="wire" d="M540 315 H570"/>
+  <path class="wire" d="M740 315 H770"/>
+  <path class="wire" d="M455 380 V410"/>
+  <path class="wire" d="M620 480 H650"/>
+  <path class="wire" d="M845 220 V250"/>
+  <path class="wire" d="M920 480 H964"/>
+</g>
+<g id="blocks"></g>
+<g id="pulses"></g>
+</svg>
+</main>
+<div class="hint">signals are decorative · the projects are real</div>
+<aside id="panel" aria-live="polite">
+  <button id="close" aria-label="Close">×</button>
+  <h2 id="pt"></h2><p class="meta" id="pm"></p><div id="ptags"></div><div id="pd"></div><p id="pl"></p>
+</aside>
+
+<script src="js/data.js"></script>
+<script>
+const S=window.SITE,NS="http://www.w3.org/2000/svg",$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+// Where each project sits on the die. Keys match the project ids in js/data.js.
+const LAYOUT={bnn:[90,80,250,200],fir:[90,310,250,110],flop:[90,450,250,100],mapreduce:[370,80,170,140],rust:[570,80,350,140],retrieval:[570,250,170,130],lecture:[770,250,150,130],whale:[370,410,250,140],tradeview:[650,410,270,140]};
+const pads=$("#pads");
+for(let x=70;x<950;x+=40){mk("rect",{class:"pad",x:x-6,y:14,width:12,height:12,rx:2},pads);mk("rect",{class:"pad",x:x-6,y:594,width:12,height:12,rx:2},pads)}
+for(let y=60;y<580;y+=40){mk("rect",{class:"pad",x:24,y:y-6,width:12,height:12,rx:2},pads);mk("rect",{class:"pad",x:964,y:y-6,width:12,height:12,rx:2},pads)}
+const gB=$("#blocks");
+function block(x,y,w,h,color,name,sub,onOpen,label){const g=mk("g",{class:"blk",tabindex:0,role:"button","aria-label":label,style:`--c:${color}`},gB);
+ mk("rect",{class:"base",x,y,width:w,height:h,rx:4},g);const n=mk("text",{class:"nm",x:x+12,y:y+24,style:`font-size:${Math.max(10,Math.min(15,Math.floor((w-22)/(name.length*.61))))}px`},g);n.textContent=name;
+ const s=mk("text",{class:"sb",x:x+12,y:y+42},g);s.textContent=sub;g.onclick=onOpen;g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onOpen()}}}
+function open(title,meta,tags,paras,links){$("#pt").textContent=title;$("#pm").textContent=meta||"";$("#ptags").innerHTML=tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("");
+ $("#pd").innerHTML=paras.map(p=>`<p>${esc(p)}</p>`).join("");$("#pl").innerHTML=(links||[]).map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join(" · ");$("#panel").classList.add("open");$("#close").focus({preventScroll:true})}
+S.projects.forEach(p=>{const L=LAYOUT[p.id];if(!L)return;const sub=p.tags.slice(0,2).join(" · ");block(...L,p.color,p.file,sub.length>L[2]/7?p.tags[0]:sub,()=>open(p.title,p.meta,p.tags,p.text,p.links),p.title)});
+block(370,250,170,130,"#f5d77a","arundhati","core",()=>open(S.name,S.tagline,S.skills,S.about,S.contact.links),"About "+S.name);
+$("#close").onclick=()=>$("#panel").classList.remove("open");
+addEventListener("keydown",e=>{if(e.key==="Escape")$("#panel").classList.remove("open")});
+// Small signals travelling along the wires.
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+ const wires=[...document.querySelectorAll(".wire")].map(p=>({p,len:p.getTotalLength(),dots:[]})),gP=$("#pulses");let last=performance.now();
+ (function tick(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+  wires.forEach(w=>{if(Math.random()<dt*.9)w.dots.push({c:mk("circle",{r:2.6,fill:"#47d6b0"},gP),t:0,s:.25+Math.random()*.3});
+   w.dots=w.dots.filter(d=>{d.t+=d.s*dt;if(d.t>=1){d.c.remove();return false}const pt=w.p.getPointAtLength(d.t*w.len);d.c.setAttribute("cx",pt.x);d.c.setAttribute("cy",pt.y);return true})});
+  requestAnimationFrame(tick)})(last)}
+</script>
+</body>
+</html>
