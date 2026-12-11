@@ -246,16 +246,18 @@ function openFromHash() {
 }
 addEventListener("hashchange", () => { if (!$("#boot")) openFromHash(); });
 function boot() {
-  const b = $("#boot"), bar = $("#bootbar"); let v = 0, iv = 0;
+  const b = $("#boot"), bar = $("#bootbar"), cat = $("#bootcat"); let v = 0, iv = 0, meow = 0;
+  cat.innerHTML = `<span class="sit">${px("catSit")}</span><span class="mid">${px("catMeow")}</span><span class="meow">meow!</span>`;
   const done = () => {
     if (!b.isConnected) return;
-    clearInterval(iv); b.remove(); startWallpaper();
+    clearInterval(iv); clearInterval(meow); b.remove(); startWallpaper();
     if (location.hash.length > 1) openFromHash();
     // On computers the portrait draws itself as a welcome. Phones start with a clear desktop.
     else if (OPEN_PORTRAIT_ON_LOAD && innerWidth >= 760) APPS.portrait({ x: innerWidth - Math.min(420, innerWidth - 56) - 36 - 44, y: 26 });
   };
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
   b.onclick = done;
-  iv = setInterval(() => { v += 7; bar.style.width = Math.min(v, 100) + "%"; if (v >= 110) done(); }, 60);
+  meow = setInterval(() => cat.classList.toggle("open"), 420);
+  iv = setInterval(() => { v += 3.4; bar.style.width = Math.min(v, 100) + "%"; if (v >= 110) done(); }, 60);
 }
 boot();
