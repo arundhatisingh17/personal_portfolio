@@ -130,12 +130,6 @@ const APPS = {
       } });
   },
 
-  music: () => win("music", "now_playing.wav",
-    `<div class="player"><div class="scr">♪ ${esc(S.track.title)} — ${esc(S.track.artist)}</div>
-     <p class="meta" style="margin:10px 0">a favorite on repeat, not a live feed</p>
-     <a class="btn" href="${esc(S.track.url)}" target="_blank" rel="noopener">find it on Spotify ↗</a></div>`,
-    { w: 340, tb: "var(--lilac)" }),
-
   contact: () => win("contact", "hire_arundhati.exe",
     `<h3>Hire ${esc(S.first)}?</h3><p>${esc(S.about[S.about.length - 1])}</p>
      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn hot" id="yes">Yes!</button><button class="btn" id="later">Remind me later</button></div>
@@ -187,7 +181,7 @@ function plainView(on) {
 /* ---------- desktop icons, start menu, taskbar ---------- */
 const ICONS = [
   ["about", "about_me.txt", "doc"], ["projects", "projects/", "folder", { y: "#b9a3e3" }], ["experience", "experience.log", "doc", { c: "#b8e3c4" }],
-  ["resume", "resume.pdf", "doc", { c: "#f4b6c2" }], ["portrait", "portrait.exe", "pic"], ["music", "now_playing", "tape"],
+  ["resume", "resume.pdf", "doc", { c: "#f4b6c2" }], ["portrait", "portrait.exe", "pic"],
   ["contact", "hire_me.exe", "heart"], ["skills", "skills.exe", "pc"], ["trash", "trash", "trash"]
 ];
 ICONS.forEach(([id, label, icon, swap]) => {

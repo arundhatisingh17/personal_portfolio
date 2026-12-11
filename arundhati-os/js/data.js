@@ -180,8 +180,5 @@ window.SITE = {
       { label: "GitHub", url: "https://github.com/arundhatisingh17" },
       { label: "Medium", url: "https://medium.com/@arundhatisingh171003" }
     ]
-  },
-
-  // A favorite track, shown as a default. This is not a live "now playing" feed.
-  track: { title: "Buzzcut Season", artist: "Lorde", url: "https://open.spotify.com/search/Buzzcut%20Season%20Lorde" }
+  }
 };
