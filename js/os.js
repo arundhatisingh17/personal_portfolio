@@ -34,10 +34,21 @@ function win(id, title, html, o = {}) {
     const up = () => { tb.removeEventListener("pointermove", mv); tb.removeEventListener("pointerup", up); tb.style.cursor = ""; };
     tb.addEventListener("pointermove", mv); tb.addEventListener("pointerup", up);
   });
-  w.addEventListener("pointerdown", () => focus(id));
-  tb.querySelector('[data-a="x"]').onclick = () => close(id);
-  tb.querySelector('[data-a="min"]').onclick = () => { w.style.display = "none"; paintTasks(); };
+  // Bring a window forward when it is pressed. This must only change classes and z-index:
+  // on iPhones, if a press adds new clickable elements to the page, Safari treats the tap
+  // as a hover and never sends the click, so nothing inside the window could be tapped.
+  w.addEventListener("pointerdown", () => { if (w.classList.contains("blur")) focus(id); });
+  onTap(tb.querySelector('[data-a="x"]'), () => close(id));
+  onTap(tb.querySelector('[data-a="min"]'), () => { w.style.display = "none"; paintTasks(); });
   w._title = title; w._id = id;
+  // The window's taskbar button is made once, here, and only restyled afterwards.
+  const task = document.createElement("button"); task.textContent = title; w._task = task;
+  task.onclick = () => {
+    if (w.style.display === "none") show(id);
+    else if (task.classList.contains("on")) { w.style.display = "none"; paintTasks(); }
+    else focus(id);
+  };
+  $("#tasks").appendChild(task);
   focus(id);
   // A link with data-open="<app>" inside a window opens that app.
   w.querySelectorAll("[data-open]").forEach(a => a.onclick = e => { e.preventDefault(); APPS[a.dataset.open](); });
@@ -58,22 +69,26 @@ function focus(id) {
   openW[id].style.zIndex = ++Z; paintTasks(id);
 }
 function show(id) { openW[id].style.display = ""; focus(id); }
-function close(id) { const w = openW[id]; w._onClose && w._onClose(); w.remove(); delete openW[id]; paintTasks(); }
+function close(id) {
+  const w = openW[id]; if (!w) return;
+  w._onClose && w._onClose(); w._task.remove(); w.remove(); delete openW[id]; paintTasks();
+}
+// Runs fn on a click, and also directly when a finger lifts off the element. The touch path
+// does not depend on the browser turning the tap into a click, and cancels that click so fn runs once.
+function onTap(el, fn) {
+  el.addEventListener("click", fn);
+  el.addEventListener("touchend", e => {
+    const t = e.changedTouches[0], hit = document.elementFromPoint(t.clientX, t.clientY);
+    if (hit !== el && !el.contains(hit)) return; // the finger slid off the button
+    e.preventDefault(); fn(e);
+  }, { passive: false });
+}
 function topWindow() {
   return Object.values(openW).filter(w => w.style.display !== "none").sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
 }
+// Marks which taskbar button belongs to the window in front. It never adds or removes elements.
 function paintTasks(active) {
-  const t = $("#tasks"); t.innerHTML = "";
-  Object.entries(openW).forEach(([k, w]) => {
-    const b = document.createElement("button"); b.textContent = w._title;
-    if (k === active && w.style.display !== "none") b.className = "on";
-    b.onclick = () => {
-      if (w.style.display === "none") show(k);
-      else if (b.classList.contains("on")) { w.style.display = "none"; paintTasks(); }
-      else focus(k);
-    };
-    t.appendChild(b);
-  });
+  Object.entries(openW).forEach(([k, w]) => w._task.classList.toggle("on", k === active && w.style.display !== "none"));
 }
 
 /* ---------- apps ---------- */
