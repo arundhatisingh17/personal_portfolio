@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Preview image · Arundhati Singh</title>
+<!--
+  Not part of the site. This page is the 1200x627 preview image LinkedIn and other sites show for a link.
+  To regenerate assets/og.png, serve this folder on port 9400, then from the repository root run:
+    node tools/capture-og.mjs http://localhost:9400/og.html arundhati-os/assets/og.png
+  (It waits until the page sets its title to "ready", because the fonts and portrait take a few seconds.)
+-->
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500&family=Nunito:wght@400;600&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/os.css">
+<style>
+html,body{width:1200px;height:627px}
+.og{padding:26px 34px 28px}
+.og h1{margin:0;font:500 62px/1 "Pixelify Sans",monospace;letter-spacing:-.5px}
+.og .sub{margin:14px 0 22px;font:600 24px/1.35 Nunito,sans-serif}
+.og .chips{display:flex;flex-wrap:wrap;gap:10px}
+.og .chips span{font:500 22px "Pixelify Sans",monospace;border:2px solid var(--ink);border-radius:6px;padding:3px 12px}
+.og .url{margin:24px 0 0;font:500 24px "Pixelify Sans",monospace;display:flex;align-items:center;gap:10px}
+.og .url::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--coral);border:2px solid var(--ink)}
+#ogcat{position:absolute;width:76px;height:76px;z-index:30}
+#ogcat svg{width:76px;height:76px;display:block}
+#clock{font:500 18px "Pixelify Sans",monospace;min-width:0}
+.win{animation:none}
+</style>
+</head>
+<body>
+<main id="desk"><canvas id="wall" aria-hidden="true"></canvas></main>
+
+<section class="win" id="hello" style="left:58px;top:150px;width:612px;--tb:var(--pink);z-index:20">
+  <div class="tb"><i></i><i></i><b>hello.txt</b><button>_</button><button>×</button></div>
+  <div class="body og">
+    <h1>Arundhati Singh</h1>
+    <p class="sub">M.S. Computer Science and Engineering<br>UC San Diego</p>
+    <div class="chips">
+      <span style="background:#e3d8f7">FPGA accelerators</span>
+      <span style="background:#dcf1e2">distributed systems</span>
+      <span style="background:#fbdbe2">ML systems</span>
+    </div>
+    <p class="url">arundhatisingh.com</p>
+  </div>
+</section>
+
+<section class="win blur" id="pwin" style="left:720px;top:30px;width:428px;--tb:var(--lilac);z-index:10">
+  <div class="tb"><i></i><i></i><b>portrait.exe</b><button>_</button><button>×</button></div>
+  <div class="body" style="padding:14px"><canvas class="pcv" id="pcv" width="396" height="396" style="width:396px;height:396px"></canvas></div>
+</section>
+
+<div id="ogcat" aria-hidden="true"></div>
+
+<footer id="bar">
+  <button id="start">✿ start</button>
+  <div id="tasks"></div>
+  <span id="clock">hardware · systems · ML</span>
+</footer>
+
+<script>const $ = s => document.querySelector(s);</script>
+<script src="js/data.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/portrait.js"></script>
+<script src="js/sky.js"></script>
+<script>
+(async () => {
+  await document.fonts.ready;
+  startSky();
+  const cat = $("#ogcat"); cat.innerHTML = px("catSit");
+  const h = $("#hello").getBoundingClientRect();
+  cat.style.left = (h.right - 118) + "px"; cat.style.top = (h.top - 70) + "px";
+  await symbolPortrait($("#pcv"), 396, 396, false);
+  document.title = "ready";
+})();
+</script>
+</body>
+</html>
