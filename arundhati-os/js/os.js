@@ -245,6 +245,8 @@ function startWallpaper(animate = true) {
 
 /* ---------- boot ---------- */
 // On computers the site opens with about_me.txt and projects/ set diagonally (see welcome()).
+// Narrower screens (phones) open about_me.txt alone: there every window fills the width
+// at the top, so a second window would cover it completely.
 // Set to false to start with an empty desktop on every screen size.
 const OPEN_ON_LOAD = true;
 // about_me.txt sits up and to the left; projects/ sits down and to the right, in front,
@@ -291,8 +293,8 @@ function boot() {
     if (!b.isConnected) return;
     clearInterval(iv); clearInterval(meow); b.remove(); startWallpaper();
     if (location.hash.length > 1) openFromHash();
-    // On computers about_me.txt and projects/ open as a welcome. Phones start with a clear desktop.
-    else if (OPEN_ON_LOAD && innerWidth >= 760) welcome();
+    // On computers about_me.txt and projects/ open as a welcome. Phones open about_me.txt alone.
+    else if (OPEN_ON_LOAD) innerWidth >= 760 ? welcome() : APPS.about();
   };
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
   b.onclick = done;
