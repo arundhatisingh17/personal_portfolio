@@ -204,6 +204,16 @@ menu.onclick = e => {
   if (a === "sleep") sleep(); else if (a === "plain") plainView(true); else APPS[a]();
 };
 $("#plainbtn").onclick = () => plainView(true);
+// GitHub and LinkedIn sit in the taskbar, just before plain view. Their addresses come from
+// contact.links in js/data.js; on phones only the icons show.
+[["GitHub", "github"], ["LinkedIn", "linkedin"]].forEach(([label, icon]) => {
+  const l = S.contact.links.find(x => x.label === label); if (!l) return;
+  const a = document.createElement("a"); a.className = "barlink";
+  a.href = l.url; a.target = "_blank"; a.rel = "noopener"; a.title = label;
+  a.setAttribute("aria-label", label + " (opens in a new tab)");
+  a.innerHTML = px(icon) + `<span>${esc(label.toLowerCase())}</span>`;
+  $("#plainbtn").before(a);
+});
 function sleep() {
   const s = document.createElement("div"); s.id = "sleep";
   s.innerHTML = `${px("cat")}<h1>zzz…</h1><p>ArundhatiOS is napping. Click anywhere to wake it.</p>`;
