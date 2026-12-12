@@ -17,22 +17,28 @@ function win(id, title, html, o = {}) {
   const x = o.x ?? Math.max(8, Math.min(330 + cascade * 28, innerWidth - W - 24));
   const y = o.y ?? Math.min(96 + cascade * 26, innerHeight - 300);
   if (o.x == null) cascade = (cascade + 1) % 7;
-  Object.assign(w.style, { left: x + "px", top: y + "px", width: W + "px" });
+  w._home = { x, y }; // where it opens on a computer
+  // On phones the stylesheet places a new window (the max-width:640px rules in css/os.css);
+  // dragging it by the title bar then sets left/top here.
+  Object.assign(w.style, innerWidth <= 640 ? { width: W + "px" } : { left: x + "px", top: y + "px", width: W + "px" });
   if (o.tb) w.style.setProperty("--tb", o.tb);
   w.innerHTML = `<div class="tb"><i></i><i></i><b>${esc(title)}</b><button aria-label="Minimize" data-a="min">_</button><button aria-label="Close" data-a="x">×</button></div><div class="body">${html}</div>`;
   $("#wins").appendChild(w); openW[id] = w;
   const tb = w.querySelector(".tb");
   tb.addEventListener("pointerdown", e => {
-    if (e.target.tagName === "BUTTON" || innerWidth <= 640) return;
+    if (e.target.tagName === "BUTTON") return;
     focus(id);
     const sx = e.clientX - w.offsetLeft, sy = e.clientY - w.offsetTop;
     tb.setPointerCapture(e.pointerId); tb.style.cursor = "grabbing";
+    // A finger can drag a window too. On phones at least half of it stays on screen, so the
+    // title bar can always be grabbed again; computers keep 80px in view as before.
+    const phone = innerWidth <= 640, ww = phone ? w.offsetWidth : W, keep = phone ? ww / 2 : 80;
     const mv = ev => {
-      w.style.left = Math.max(-W + 80, Math.min(innerWidth - 80, ev.clientX - sx)) + "px";
+      w.style.left = Math.max(-ww + keep, Math.min(innerWidth - keep, ev.clientX - sx)) + "px";
       w.style.top = Math.max(0, Math.min($("#bar").getBoundingClientRect().top - 40, ev.clientY - sy)) + "px";
     };
-    const up = () => { tb.removeEventListener("pointermove", mv); tb.removeEventListener("pointerup", up); tb.style.cursor = ""; };
-    tb.addEventListener("pointermove", mv); tb.addEventListener("pointerup", up);
+    const up = () => { ["pointermove", "pointerup", "pointercancel"].forEach((t, i) => tb.removeEventListener(t, i ? up : mv)); tb.style.cursor = ""; };
+    tb.addEventListener("pointermove", mv); tb.addEventListener("pointerup", up); tb.addEventListener("pointercancel", up);
   });
   // Bring a window forward when it is pressed. This must only change classes and z-index:
   // on iPhones, if a press adds new clickable elements to the page, Safari treats the tap
@@ -63,7 +69,20 @@ function fit(w) {
   const bt = $("#bar").getBoundingClientRect().top, h = w.offsetHeight;
   if (w.offsetTop + h > bt - 16) w.style.top = Math.max(6, bt - 16 - h) + "px";
 }
-addEventListener("resize", () => Object.values(openW).forEach(fit));
+// When the screen crosses the phone width (a phone turned sideways, say), open windows move to
+// that layout's places: computer positions don't fit a phone screen. A window already dragged
+// on the phone keeps its spot when the screen gets wider.
+let phoneLayout = innerWidth <= 640;
+addEventListener("resize", () => {
+  if ((innerWidth <= 640) !== phoneLayout) {
+    phoneLayout = !phoneLayout;
+    Object.values(openW).forEach(w => {
+      if (phoneLayout) w.style.left = w.style.top = "";
+      else if (!w.style.left) Object.assign(w.style, { left: w._home.x + "px", top: w._home.y + "px" });
+    });
+  }
+  Object.values(openW).forEach(fit);
+});
 function focus(id) {
   Object.entries(openW).forEach(([k, w]) => w.classList.toggle("blur", k !== id));
   openW[id].style.zIndex = ++Z; paintTasks(id);
