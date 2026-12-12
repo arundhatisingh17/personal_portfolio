@@ -95,6 +95,15 @@ a.btn{text-decoration:none;color:var(--ink);display:inline-block}
 .xp i{font:400 13px "Pixelify Sans",monospace;font-style:normal;opacity:.78;display:block;margin:1px 0 4px}
 #plainbtn{all:unset;cursor:pointer;font:400 13px "Pixelify Sans",monospace;border:2px solid var(--ink);border-radius:5px;padding:2px 10px;background:var(--cream2);white-space:nowrap}
 #plainbtn:hover{background:var(--butter)}
+/* GitHub and LinkedIn in the taskbar. Phones show the icons alone. */
+.barlink{display:flex;align-items:center;gap:5px;flex:none;font:400 13px "Pixelify Sans",monospace;color:var(--ink);text-decoration:none;border:2px solid var(--ink);border-radius:5px;padding:2px 9px 2px 5px;background:var(--cream2);white-space:nowrap}
+.barlink svg{width:16px;height:16px;flex:none;image-rendering:pixelated}
+.barlink:hover{background:var(--butter)}
+.barlink:focus-visible{outline:3px solid #6a55c8;outline-offset:2px}
+@media (max-width:640px){.barlink{padding:2px 3px}.barlink span{display:none}.barlink svg{width:18px;height:18px}}
+/* Phones already show the time at the top of the screen. Without the clock, the buttons for open
+   windows keep the room they had before the GitHub and LinkedIn links were added. */
+@media (max-width:460px){#clock{display:none}}
 #plain{position:fixed;inset:0;z-index:15000;background:var(--cream);overflow:auto;padding:28px 20px 70px}
 #plain[hidden]{display:none}
 #plain .wrap{max-width:720px;margin:0 auto;font-size:16px;line-height:1.65}
