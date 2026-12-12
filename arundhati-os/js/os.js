@@ -325,7 +325,10 @@ function boot() {
     // On computers about_me.txt and projects/ open as a welcome. Phones open about_me.txt alone.
     else if (OPEN_ON_LOAD) innerWidth >= 760 ? welcome() : APPS.about();
   };
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
+  // The loading screen plays on a first visit only; after that the desktop opens straight away.
+  let seen = false;
+  try { seen = !!localStorage.getItem("arundhatiOS.booted"); localStorage.setItem("arundhatiOS.booted", "1"); } catch (_) {}
+  if (seen || matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
   b.onclick = done;
   meow = setInterval(() => cat.classList.toggle("open"), 420);
   iv = setInterval(() => { v += 3.4; bar.style.width = Math.min(v, 100) + "%"; if (v >= 110) done(); }, 60);
