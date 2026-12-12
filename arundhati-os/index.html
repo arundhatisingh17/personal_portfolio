@@ -17,6 +17,37 @@
 <meta name="twitter:image" content="https://www.arundhatisingh.com/assets/og.png?v=4">
 <meta name="theme-color" content="#d9b8cf">
 <link rel="canonical" href="https://www.arundhatisingh.com/">
+<!-- Tells search engines who the site is about and that the LinkedIn, GitHub and Medium
+     profiles below are the same person. Keep it in step with js/data.js. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://www.arundhatisingh.com/#website",
+      "url": "https://www.arundhatisingh.com/",
+      "name": "Arundhati Singh"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://www.arundhatisingh.com/#person",
+      "name": "Arundhati Singh",
+      "url": "https://www.arundhatisingh.com/",
+      "image": "https://www.arundhatisingh.com/assets/profile.jpg",
+      "description": "Master's student in Computer Science and Engineering at UC San Diego. Builds hardware accelerators, distributed systems and tools for measuring ML systems.",
+      "affiliation": { "@type": "CollegeOrUniversity", "name": "University of California, San Diego" },
+      "alumniOf": { "@type": "CollegeOrUniversity", "name": "University of Wisconsin–Madison" },
+      "knowsAbout": ["Hardware accelerators", "FPGAs", "High-level synthesis", "Distributed systems", "Rust", "ML systems"],
+      "sameAs": [
+        "https://www.linkedin.com/in/arundhati-singh171003/",
+        "https://github.com/arundhatisingh17",
+        "https://medium.com/@arundhatisingh171003"
+      ]
+    }
+  ]
+}
+</script>
 <!-- The loading screen plays on a first visit only (see boot() in js/os.js). Hiding it here,
      before anything is drawn, keeps it from flashing for returning visitors. -->
 <script>try{if(localStorage.getItem("arundhatiOS.booted"))document.documentElement.classList.add("booted")}catch(e){}</script>
@@ -24,10 +55,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500&family=Nunito:wght@400;600&family=VT323&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/os.css?v=20261212d">
+<link rel="stylesheet" href="css/os.css?v=20261212e">
 </head>
 <body>
-<div id="boot" class="px"><h1>ArundhatiOS</h1><div id="bootcat" aria-hidden="true"></div><p>excited to connect!</p><div class="bar"><i id="bootbar"></i></div><p style="font-size:16px;opacity:.6">click to skip</p></div>
+<div id="boot" class="px"><div class="title">ArundhatiOS</div><div id="bootcat" aria-hidden="true"></div><p>excited to connect!</p><div class="bar"><i id="bootbar"></i></div><p style="font-size:16px;opacity:.6">click to skip</p></div>
 
 <main id="desk">
   <canvas id="wall" aria-hidden="true"></canvas>
@@ -35,7 +66,15 @@
   <nav id="icons" aria-label="Desktop"></nav>
 </main>
 <div id="wins"></div>
-<div id="plain" hidden></div>
+<div id="plain" hidden><!-- plain:start: a copy of plain view for search engines, made by tools/prerender-plain.mjs. Rerun it after editing js/data.js. -->
+<div class="wrap"><button class="btn back" data-back>← back to the desktop</button>
+      <h1>Arundhati Singh</h1><p>M.S. in Computer Science and Engineering at UC San Diego</p><p>I'm a master's student in Computer Science and Engineering at UC San Diego. Before this I studied Computer Science and Data Science at UW–Madison, with a certificate in Mathematics.</p><p>Lately I've been building hardware accelerators in HLS, distributed systems in Rust, and tools for measuring how ML systems use energy.</p><p>I'm looking for Summer 2027 internships in hardware, systems and ML.</p>
+      <h2>Projects</h2><h3>BNN accelerator</h3><p class="meta">UC San Diego · CSE 237C · group project</p><p>A binarized neural network that classifies MNIST digits, translated from a Python model into HLS C++ and targeted to an AMD AUP-ZU3 FPGA. Most of the work was optimization: pipelining, array partitioning and narrower bit widths to bring the latency down.</p><p class="meta">Vitis HLS · C++ · Python · FPGA</p><h3>FIR filters in HLS</h3><p class="meta">UC San Diego · CSE 237C · group of four</p><p>11-tap and 128-tap FIR filters written in Vitis HLS. We explored bit widths, pipelining, loop unrolling and array partitioning to trade resources against throughput.</p><p class="meta">Vitis HLS · C++</p><h3>Energy-per-FLOP</h3><p class="meta">UW–Madison · research with Prof. Remzi Arpaci-Dusseau</p><p>Research on how LLM inference should be priced. I ran experiments with vLLM and Qwen2.5-0.5B on NVIDIA V100S GPUs, using a profiling toolkit I built that pairs NVML energy readings with FLOP counts. Energy-per-FLOP was much more consistent than per-token pricing: mispayment ratios stayed between 0.75 and 1.04, against 0.21 to 1.67 for tokens.</p><p class="meta">vLLM · PyTorch · NVML · CloudLab</p><h3>Custom MapReduce engine</h3><p>A distributed computing engine with a master–worker design, gRPC between nodes and HDFS for Parquet datasets. A heartbeat monitor detects failed workers and reassigns their tasks, and map-side combiners cut network I/O during the shuffle.</p><p class="meta">Python · gRPC · Docker · HDFS · <a href="https://github.com/arundhatisingh17/MapReduceImpl" target="_blank" rel="noopener">GitHub</a></p><h3>Distributed systems in Rust</h3><p>Three systems that build on each other: a key-value store over RPC, a microblog on partitioned storage that scales by adding back-ends, and a replicated store. The replicated store keeps its data through crashes while at least three back-ends are online. A test harness spawns and kills processes to check that.</p><p class="meta">Rust · tokio · tonic (gRPC) · Protobuf · <a href="https://github.com/arundhatisingh17/distributed-systems" target="_blank" rel="noopener">GitHub</a></p><h3>Speculative Retrieval</h3><p>A retrieval pipeline for research papers. It breaks a complex question into steps and searches with two encoders, SPECTER2 and BGE. Results are merged with reciprocal-rank fusion and reranked with a cross-encoder.</p><p class="meta">LangGraph · LangChain · PyTorch · <a href="https://github.com/arundhatisingh17/speculative-retrieval" target="_blank" rel="noopener">GitHub</a></p><h3>WhaleWatch</h3><p>Monitors large ERC-20 transfers on Ethereum in real time. It confirms blocks by hash so it survives chain reorganizations, and processes events idempotently so duplicates and late arrivals don't cause errors.</p><p class="meta">FastAPI · web3.py · PostgreSQL · <a href="https://github.com/arundhatisingh17/Whale-Watch" target="_blank" rel="noopener">GitHub</a></p><h3>Lecture assistant: fine-tuning vs. RAG</h3><p>Two ways to answer questions about a course, compared side by side: Llama-3.2-1B fine-tuned with LoRA on 23 lecture transcripts, and a RAG pipeline over the same transcripts. Retrieval gave the more grounded answers.</p><p class="meta">PyTorch · PEFT/LoRA · Haystack · Elasticsearch · Streamlit</p><h3>TradeView</h3><p>An interactive dashboard for twelve large tech companies, built with Streamlit. It combines financial data and historical analysis with an LLM report summarizer that uses RAG over Elasticsearch.</p><p class="meta">Python · Streamlit · Elasticsearch · Hugging Face · <a href="https://github.com/arundhatisingh17/TradeView" target="_blank" rel="noopener">GitHub</a></p>
+      <h2>Experience</h2><h3>AI Systems and Infrastructure Research</h3><p class="meta">UW–Madison · advisor: Prof. Remzi Arpaci-Dusseau · Jul 2025 – May 2026</p><p>Measured LLM inference on real GPUs and tested Energy-per-FLOP as a pricing metric. It was far more consistent than per-token pricing.</p><h3>Software Developer</h3><p class="meta">Traffic Operations and Safety Laboratory, UW–Madison · Sep 2025 – May 2026</p><p>Built API endpoints on a Spring Boot backend and extended a statewide analytics platform.</p><h3>Research Assistant</h3><p class="meta">FabLab, UW–Madison · advisor: Prof. Kevin Eliceiri · Sep 2024 – Sep 2025</p><p>Built a web app that monitors electron-beam manufacturing equipment in real time, including a Python driver for the machine's RS-232 protocol.</p><h3>Peer Mentor</h3><p class="meta">UW–Madison · CS 320, CS 564, CS 574 · Jun 2024 – May 2026</p><p>Supported 700+ students through code reviews and tutorials.</p><h3>Web Development Team</h3><p class="meta">Triton Droids, UC San Diego · Oct 2026 – present</p><h3>MLH Fellowship</h3><p class="meta">Selected for the Fall 2026 cohort</p><h3>Open-source contribution</h3><p class="meta">Superduper</p><p>Proposed a fix for an unsafe deserialization vulnerability. <a href="https://github.com/superduper-io/superduper/pull/2942" target="_blank" rel="noopener">Pull request</a></p>
+      <h2>Education</h2><h3>M.S. in Computer Science and Engineering</h3><p class="meta">University of California, San Diego · Sep 2026 – Jun 2028</p><h3>B.S. in Computer Science and Data Science, Mathematics certificate</h3><p class="meta">University of Wisconsin–Madison · Aug 2022 – May 2026</p>
+      <h2>Skills</h2><p><b>Programming:</b> Python, Java, JavaScript/TypeScript, Go, C/C++, Rust, R, SQL</p><p><b>Web &amp; Systems:</b> React, React Native, HTML/CSS, Flask, FastAPI, Node.js/Express, Spring Boot, REST, gRPC, RS-232/USB-Serial</p><p><b>AI &amp; ML:</b> PyTorch, vLLM, LLM Inference, RAG (LangGraph/LangChain), LLM Tool Use/Agent Design, Prompt Engineering, GPU/NVML Profiling, Haystack, Elasticsearch, PEFT/LoRA, Wit.ai</p><p><b>Data &amp; Storage:</b> PostgreSQL, MySQL, Redis, MongoDB, Cassandra, Elasticsearch, BigQuery, HDFS</p><p><b>Data Science:</b> Pandas, NumPy, Scikit-learn, XGBoost, LightGBM</p><p><b>Scientific Computing:</b> BLAS/LAPACK, Intel MKL, PARDISO, CUDA, OpenMP</p><p><b>Tools &amp; Cloud:</b> Git, Docker, Vitis HLS, JIRA, AWS, Google Cloud, Hugging Face, Spark, Kafka, Dataform, Claude Code, Aider</p>
+      <h2>Contact</h2><p><a href="mailto:ars063@ucsd.edu">ars063@ucsd.edu</a> · <a href="mailto:arundhatisingh171003@gmail.com">arundhatisingh171003@gmail.com</a></p><p><a href="https://www.linkedin.com/in/arundhati-singh171003/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/arundhatisingh17" target="_blank" rel="noopener">GitHub</a> · <a href="https://medium.com/@arundhatisingh171003" target="_blank" rel="noopener">Medium</a></p><p><a href="assets/resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a></p></div>
+<!-- plain:end --></div>
 
 <footer id="bar">
   <button id="start" aria-haspopup="true" aria-expanded="false">✿ start</button>
@@ -54,10 +93,10 @@
   </div>
 </noscript>
 
-<script src="js/data.js?v=20261212d"></script>
-<script src="js/icons.js?v=20261212d"></script>
-<script src="js/portrait.js?v=20261212d"></script>
-<script src="js/sky.js?v=20261212d"></script>
-<script src="js/os.js?v=20261212d"></script>
+<script src="js/data.js?v=20261212e"></script>
+<script src="js/icons.js?v=20261212e"></script>
+<script src="js/portrait.js?v=20261212e"></script>
+<script src="js/sky.js?v=20261212e"></script>
+<script src="js/os.js?v=20261212e"></script>
 </body>
 </html>
