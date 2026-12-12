@@ -16,11 +16,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://www.arundhatisingh.com/assets/og.png?v=4">
 <meta name="theme-color" content="#d9b8cf">
+<link rel="canonical" href="https://www.arundhatisingh.com/">
+<!-- The loading screen plays on a first visit only (see boot() in js/os.js). Hiding it here,
+     before anything is drawn, keeps it from flashing for returning visitors. -->
+<script>try{if(localStorage.getItem("arundhatiOS.booted"))document.documentElement.classList.add("booted")}catch(e){}</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500&family=Nunito:wght@400;600&family=VT323&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/os.css?v=20261212c">
+<link rel="stylesheet" href="css/os.css?v=20261212d">
 </head>
 <body>
 <div id="boot" class="px"><h1>ArundhatiOS</h1><div id="bootcat" aria-hidden="true"></div><p>excited to connect!</p><div class="bar"><i id="bootbar"></i></div><p style="font-size:16px;opacity:.6">click to skip</p></div>
@@ -50,10 +54,10 @@
   </div>
 </noscript>
 
-<script src="js/data.js?v=20261212c"></script>
-<script src="js/icons.js?v=20261212c"></script>
-<script src="js/portrait.js?v=20261212c"></script>
-<script src="js/sky.js?v=20261212c"></script>
-<script src="js/os.js?v=20261212c"></script>
+<script src="js/data.js?v=20261212d"></script>
+<script src="js/icons.js?v=20261212d"></script>
+<script src="js/portrait.js?v=20261212d"></script>
+<script src="js/sky.js?v=20261212d"></script>
+<script src="js/os.js?v=20261212d"></script>
 </body>
 </html>
