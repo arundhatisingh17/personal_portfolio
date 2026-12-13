@@ -26,39 +26,61 @@ function win(id, title, html, o = {}) {
   $("#wins").appendChild(w); openW[id] = w;
   const tb = w.querySelector(".tb");
   tb.addEventListener("pointerdown", e => {
-    if (innerWidth <= 640 || e.target.tagName === "BUTTON") return;
+    if (!e.isPrimary || e.button !== 0 || e.target.closest("button")) return;
     focus(id);
     const sx = e.clientX - w.offsetLeft, sy = e.clientY - w.offsetTop;
-    tb.setPointerCapture(e.pointerId); tb.style.cursor = "grabbing";
-    // A finger can drag a window too. On phones at least half of it stays on screen, so the
-    // title bar can always be grabbed again; computers keep 80px in view as before.
-    const phone = innerWidth <= 640, ww = phone ? w.offsetWidth : W, keep = phone ? ww / 2 : 80;
+    tb.setPointerCapture(e.pointerId);
+    tb.style.cursor = "grabbing";
     const mv = ev => {
+      if (ev.pointerId !== e.pointerId) return;
       w.dataset.dragged = "1";
-      w.style.left = Math.max(-ww + keep, Math.min(innerWidth - keep, ev.clientX - sx)) + "px";
-      w.style.top = Math.max(0, Math.min($("#bar").getBoundingClientRect().top - 40, ev.clientY - sy)) + "px";
+      const width = w.offsetWidth;
+      // Leave a grab area and the close control accessible even at the edges.
+      const keep = innerWidth <= 640 ? Math.max(150, width * 0.6) : 100;
+      const x = Math.max(keep - width, Math.min(innerWidth - keep, ev.clientX - sx));
+      const y = Math.max(0, Math.min($("#bar").getBoundingClientRect().top - tb.offsetHeight - 4, ev.clientY - sy));
+      w.style.left = Math.round(x) + "px";
+      w.style.top = Math.round(y) + "px";
     };
-    const up = () => { ["pointermove", "pointerup", "pointercancel"].forEach((t, i) => tb.removeEventListener(t, i ? up : mv)); tb.style.cursor = ""; };
-    tb.addEventListener("pointermove", mv); tb.addEventListener("pointerup", up); tb.addEventListener("pointercancel", up);
+    const up = ev => {
+      if (ev.pointerId !== e.pointerId) return;
+      tb.removeEventListener("pointermove", mv);
+      tb.removeEventListener("lostpointercapture", up);
+      tb.style.cursor = "";
+      // Keep the close button reachable after dragging to the right.
+      if (innerWidth <= 640 && w.offsetLeft + w.offsetWidth > innerWidth)
+        w.style.left = Math.max(0, innerWidth - w.offsetWidth - 3) + "px";
+    };
+    tb.addEventListener("pointermove", mv);
+    tb.addEventListener("lostpointercapture", up);
+  });
+  tb.addEventListener("dblclick", e => {
+    if (innerWidth <= 640 && !e.target.closest("button")) {
+      w.style.left = w.style.top = "";
+      delete w.dataset.dragged;
+    }
   });
   // Bring a window forward when it is pressed. This must only change classes and z-index:
   // on iPhones, if a press adds new clickable elements to the page, Safari treats the tap
   // as a hover and never sends the click, so nothing inside the window could be tapped.
   w.addEventListener("pointerdown", () => { if (w.classList.contains("blur")) focus(id); });
   onTap(tb.querySelector('[data-a="x"]'), () => close(id));
-  onTap(tb.querySelector('[data-a="min"]'), () => { w.style.display = "none"; restoreFront(); });
+  onTap(tb.querySelector('[data-a="min"]'), () => { w.querySelector("video")?.pause(); w.style.display = "none"; restoreFront(); });
   w._title = title; w._id = id;
   // The window's taskbar button is made once, here, and only restyled afterwards.
   const task = document.createElement("button"); task.textContent = title; w._task = task;
   task.onclick = () => {
     if (w.style.display === "none") show(id);
-    else if (task.classList.contains("on")) { w.style.display = "none"; restoreFront(); }
+    else if (task.classList.contains("on")) { w.querySelector("video")?.pause(); w.style.display = "none"; restoreFront(); }
     else focus(id);
   };
   $("#tasks").appendChild(task);
+  if (innerWidth <= 640) $("#tasks").scrollLeft = $("#tasks").scrollWidth;
   focus(id);
   // A link with data-open="<app>" inside a window opens that app.
-  w.querySelectorAll("[data-open]").forEach(a => a.onclick = e => { e.preventDefault(); APPS[a.dataset.open](); });
+  w.querySelectorAll("[data-open]").forEach(a => a.onclick = e => { e.preventDefault();
+    const app = APPS[a.dataset.open]();
+    if (a.dataset.open === "intro") app.querySelector("video").play().catch(() => {}); });
   o.after && o.after(w);
   fit(w); new ResizeObserver(() => fit(w)).observe(w);
   w.focus({ preventScroll: true });
@@ -67,7 +89,13 @@ function win(id, title, html, o = {}) {
 // Keep every window above the taskbar.
 function fit(w) {
   if (w.style.display === "none") return;
-  if (innerWidth <= 640) return;
+  if (innerWidth <= 640) {
+    if (w.dataset.dragged) {
+      w.style.left = Math.max(150 - w.offsetWidth, Math.min(w.offsetLeft, innerWidth - w.offsetWidth - 3)) + "px";
+      w.style.top = Math.max(0, Math.min(w.offsetTop, $("#bar").offsetTop - 52)) + "px";
+    }
+    return;
+  }
   w.style.left = Math.max(6, Math.min(w.offsetLeft, innerWidth - w.offsetWidth - 16)) + "px";
   const bt = $("#bar").getBoundingClientRect().top, h = w.offsetHeight;
   if (w.offsetTop + h > bt - 16) w.style.top = Math.max(6, bt - 16 - h) + "px";
@@ -89,7 +117,9 @@ addEventListener("resize", () => {
     fit(w);
   });
 });
+function pauseIntro() { openW.intro?.querySelector("video")?.pause(); }
 function focus(id) {
+  if (id !== "intro" && innerWidth <= 640) pauseIntro();
   Object.entries(openW).forEach(([k, w]) => w.classList.toggle("blur", k !== id));
   openW[id].style.zIndex = ++Z; paintTasks(id);
 }
@@ -130,8 +160,18 @@ const phoneText = () => S.contact.phone.join(" ").replace(") ", ") ").replace(/(
 const phoneHref = () => "tel:" + S.contact.phone.join("").replace(/[^+\d]/g, "");
 
 const APPS = {
+  intro: () => win("intro", "meet_arundhati.mp4",
+    `<video controls playsinline preload="metadata" poster="assets/intro.jpg" aria-label="Arundhati Singh introduces her work">
+       <source src="assets/intro.mp4" type="video/mp4">
+       <track default kind="captions" src="assets/intro.vtt" srclang="en" label="English">
+       <a href="assets/intro.mp4">Watch my introduction</a>
+     </video>
+     <div class="video-links"><button class="btn hot" data-open="projects">Projects →</button><button class="btn" data-open="contact">Contact</button></div>`,
+    { w: 610, x: Math.max(8,(innerWidth-610)/2), y: Math.max(8,(innerHeight-625)/2), tb: "var(--lilac)",
+      after: w => { w._onClose = pauseIntro; } }),
+
   about: () => win("about", "about_me.txt",
-    `<div class="identity"><img src="${esc(S.photo)}" alt="" width="92" height="92"><div><h3>${esc(S.name)}</h3><strong>MS CSE · UC San Diego</strong></div></div>
+    `<div class="identity"><button class="intro-photo" data-open="intro" aria-label="Play my introduction"><img src="assets/intro.jpg" alt="" width="98" height="98"><span aria-hidden="true">▶</span></button><div><h3>${esc(S.name)}</h3><strong>MS CSE · UC San Diego</strong><button class="watch" data-open="intro">Watch my intro · 1:10</button></div></div>
     <p class="intro">${esc(S.about[0])}</p>
     <p class="available">Open to Summer 2027 internships</p>
     <div class="actions"><button class="btn hot" data-open="projects">Projects →</button><a class="btn" href="${esc(S.resume)}" target="_blank" rel="noopener">Résumé ↗</a><button class="btn" data-open="contact">Contact</button></div>`,
@@ -197,16 +237,22 @@ function openProj(id) {
 
 /* ---------- plain view: everything on one simple page ---------- */
 function plainView(on) {
+  if (on) pauseIntro();
   const el = $("#plain");
   if (on && !el.dataset.built) {
     el.innerHTML = `<div class="wrap"><button class="btn back" data-back>← back to the desktop</button>
-      <h1>${esc(S.name)}</h1><p>${esc(S.tagline)}</p>${S.about.map(p => `<p>${esc(p)}</p>`).join("")}
+      <h1>${esc(S.name)}</h1><p>${esc(S.tagline)}</p><p><a href="#intro" data-intro>Watch my introduction (1:10)</a></p>${S.about.map(p => `<p>${esc(p)}</p>`).join("")}
       <h2>Projects</h2>${S.projects.filter(p => !p.archived).map(p => `<h3>${esc(p.title)}</h3>${p.meta ? `<p class="meta">${esc(p.meta)}</p>` : ""}<p>${p.text.map(esc).join(" ")}</p><p class="meta">${esc(p.tags.join(" · "))}${p.links.length ? " · " + p.links.map(ext).join(" · ") : ""}</p>`).join("")}
       <h2>Experience</h2>${S.experience.map(x => `<h3>${esc(x.role)}</h3><p class="meta">${esc([x.where, x.when].filter(Boolean).join(" · "))}</p>${x.what || x.link ? `<p>${esc(x.what || "")}${x.link ? " " + ext(x.link) : ""}</p>` : ""}`).join("")}
       <h2>Education</h2>${S.education.map(x => `<h3>${esc(x.role)}</h3><p class="meta">${esc(x.where)} · ${esc(x.when)}</p>`).join("")}
       <h2>Skills</h2>${S.skillGroups.map(g => `<p><b>${esc(g.label)}:</b> ${esc(g.items.join(", "))}</p>`).join("")}
       <h2>Contact</h2><p>${S.contact.emails.map(e => `<a href="mailto:${esc(e)}">${esc(e)}</a>`).join(" · ")}</p><p>${S.contact.links.map(ext).join(" · ")}</p>${S.resume ? `<p><a href="${esc(S.resume)}" target="_blank" rel="noopener">Resume (PDF)</a></p>` : ""}</div>`;
     el.querySelector("[data-back]").onclick = () => plainView(false);
+    el.querySelector("[data-intro]").onclick = e => {
+      e.preventDefault();
+      plainView(false);
+      APPS.intro().querySelector("video").play().catch(() => {});
+    };
     el.dataset.built = "1";
   }
   el.hidden = !on;
@@ -229,7 +275,7 @@ ICONS.forEach(([id, label, icon, swap]) => {
 
 const menu = document.createElement("div"); menu.id = "menu"; menu.hidden = true;
 menu.innerHTML = `<header>ArundhatiOS ✿</header>` +
-  [["about", "About me"], ["projects", "Projects"], ["experience", "Experience"], ["resume", "Resume"], ["portrait", "Portrait"], ["skills", "Skills"], ["contact", "Contact"], ["plain", "Plain view"]]
+  [["about", "About me"], ["intro", "Watch my intro"], ["projects", "Projects"], ["experience", "Experience"], ["resume", "Resume"], ["portrait", "Portrait"], ["skills", "Skills"], ["contact", "Contact"], ["plain", "Plain view"]]
     .map(([a, l]) => `<button data-a="${a}">${l}</button>`).join("") + `<button data-a="sleep">Sleep…</button>`;
 document.body.appendChild(menu);
 $("#start").onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; $("#start").setAttribute("aria-expanded", String(!menu.hidden)); };
@@ -251,13 +297,14 @@ $("#plainbtn").onclick = () => plainView(true);
   $("#plainbtn").before(a);
 });
 function sleep() {
+  pauseIntro();
   const s = document.createElement("div"); s.id = "sleep";
   s.innerHTML = `${px("cat")}<h1>zzz…</h1><p>ArundhatiOS is napping. Click anywhere to wake it.</p>`;
   s.querySelector("svg").style.cssText = "width:96px;height:96px";
   s.onclick = () => s.remove(); document.body.appendChild(s);
 }
 addEventListener("keydown", e => {
-  if (e.key !== "Escape") return;
+  if (e.key !== "Escape" || document.fullscreenElement) return;
   if ($("#sleep")) return $("#sleep").remove();
   if (!menu.hidden) { menu.hidden = true; return; }
   if (!$("#plain").hidden) return plainView(false);
