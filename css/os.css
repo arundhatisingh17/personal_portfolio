@@ -165,3 +165,78 @@ a.btn{text-decoration:none;color:var(--ink);display:inline-block}
  *{cursor:url("../assets/cursor-arrow.png") 0 0,auto!important;cursor:image-set(url("../assets/cursor-arrow.png") 1x,url("../assets/cursor-arrow@2x.png") 2x) 0 0,auto!important}
  a,a *,button,button *,.ic,.ic *,#boot,#boot *,#sleep,#sleep *{cursor:url("../assets/cursor-hand.png") 9 0,pointer!important;cursor:image-set(url("../assets/cursor-hand.png") 1x,url("../assets/cursor-hand@2x.png") 2x) 9 0,pointer!important}
 }
+
+/* Portfolio windows */
+.body{font-size:16px;line-height:1.5;overflow-wrap:anywhere;padding:20px}
+.win{min-width:0;max-width:calc(100vw - 24px)}
+.tb b,.xp b,.sk b{font-size:17px}
+.tb{flex:none}
+.ic span,.grid .ic span,.tag,.meta,#tasks button,.xp i{font-size:15px}
+#icons .ic span{font-size:14px}
+.identity{display:flex;align-items:center;gap:18px}
+.identity img{object-fit:cover;border:2px solid;border-radius:9px;box-shadow:3px 3px var(--ink);flex:none}
+.identity h3{font:500 clamp(28px,2.65vw,38px)/1.05 "Pixelify Sans",monospace;letter-spacing:-1px}
+.identity strong{font:600 16px Nunito,system-ui}
+.body .intro{font-size:18px;line-height:1.48;margin:20px 0 16px}
+.body .available{font-weight:600;display:flex;align-items:center;gap:9px;margin-bottom:19px}
+.available:before{content:"";width:10px;height:10px;border:2px solid var(--ink);border-radius:50%;background:#82cd94;flex:none}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 4px}
+.actions .btn{padding:8px 13px;font-size:17px}
+.actions .btn:hover,.more summary:hover{background:var(--mint)}
+.win[data-window=about] .tb{background:var(--pink)}
+.win[data-window=projects] .tb{background:var(--peach)}
+.body .selected{font-size:25px;line-height:1.1;margin-bottom:10px}
+.work{font:inherit;text-align:left;color:inherit;display:flex;align-items:center;width:100%;background:none;border:0;border-top:1px dashed #baa68d;padding:10px 3px;gap:13px;cursor:pointer}
+.work svg{width:46px;height:46px;flex:none}
+.work b{font:500 19px/1.25 "Pixelify Sans",monospace}
+.work small{display:block;font-size:15px;line-height:1.4;color:#594453}
+.work span:last-child{margin-left:auto;font:24px monospace}
+.work:hover,.work:focus-visible{background:#ffebba}
+.work:hover svg{transform:translateY(-2px)}
+.more{border-top:1px dashed #baa68d;padding-top:10px}
+.more summary{cursor:pointer;font:500 16px "Pixelify Sans",monospace;width:fit-content}
+.more .grid{margin-top:10px}
+#boot{background:linear-gradient(#b8acea,#f8cdd3 65%,#ffe2bc);gap:9px}
+#boot .title{font-size:clamp(32px,8vw,52px)}
+#boot .bar{height:15px;box-shadow:2px 2px var(--ink)}
+#bootbar{background:repeating-linear-gradient(to right,#7860b3 0 10px,transparent 10px 13px);transition:width 45ms linear}
+#icons{grid-template-rows:repeat(auto-fill, min(85px,calc((100dvh - var(--bar) - 78px)/8)))}
+@media(min-width:641px) and (max-height:740px){
+ #icons{top:6px;gap:2px;grid-template-rows:repeat(8,1fr);height:calc(100% - 12px)}
+ #icons .ic{padding:1px;gap:1px}
+ #icons .ic svg{height:clamp(22px,calc((100dvh - 290px)/8),46px)}
+}
+@media(max-width:640px){
+ #icons{grid-template-rows:none;left:8px;right:8px;gap:8px 2px;top:10px}
+ #icons .ic{min-width:0}
+ #icons .ic span{font-size:13px}
+ #icons .ic[data-app=portrait]{order:0}
+ #icons .ic[data-app=resume]{order:-1}
+ .win{width:calc(100vw - 32px)!important;left:11px!important;top:100px!important;max-height:calc(100dvh - var(--bar) - 122px);box-shadow:4px 4px var(--sage),4px 4px 0 2px var(--ink),8px 8px var(--lilac),8px 8px 0 2px var(--ink)}
+ .win.blur{visibility:hidden}
+ .body{padding:16px}
+ .identity{gap:12px}
+ .identity img{width:68px;height:68px}
+ .identity h3{font-size:clamp(23px,6.5vw,30px)}
+ .identity strong,.work small{font-size:14px}
+ .body .intro{font-size:16px}
+ .body .available{font-size:15px}
+ .actions{gap:7px}
+ .actions .btn{padding:8px;font-size:15px}
+ .work{gap:10px}
+ .work svg{width:36px;height:36px}
+ #bar{padding-inline:5px;gap:5px}
+ #tasks{min-width:0;overflow-x:auto;scrollbar-width:none}
+ #tasks button{flex:none;font-size:13px}
+ #pet{flex:none}
+ .tb{cursor:default}
+}
+@media(max-width:640px) and (max-height:610px){
+ .win{top:8px!important;max-height:calc(100dvh - var(--bar) - 28px)}
+}
+@media(max-width:365px){
+ .actions .btn{font-size:14px;padding-inline:6px}
+ #bar{gap:3px}
+ .body{padding:12px}
+ #bar .barlink{padding:5px}
+}

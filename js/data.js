@@ -10,9 +10,9 @@ window.SITE = {
   photo: "assets/profile.jpg",
 
   about: [
-    "I'm a master's student in Computer Science and Engineering at UC San Diego. Before this I studied Computer Science and Data Science at UW–Madison, with a certificate in Mathematics.",
-    "Lately I've been building hardware accelerators in HLS, distributed systems in Rust, and tools for measuring how ML systems use energy.",
-    "I'm looking for Summer 2027 internships in hardware, systems and ML."
+    "I build distributed systems that work offline and measure how much energy AI models use on GPUs.",
+    "I'm studying computer science and engineering at UC San Diego after studying computer science and data science at UW–Madison.",
+    "I'm looking for Summer 2027 internships in systems, ML and hardware."
   ],
 
   // The short list shown in about_me.txt.
@@ -36,12 +36,47 @@ window.SITE = {
   // links: only public pages. Class project code stays private, so those have no link.
   projects: [
     {
-      id: "bnn", file: "bnn_accelerator", title: "BNN accelerator", color: "#b9a3e3",
-      meta: "UC San Diego · CSE 237C · group project",
+      id: "edge", file: "edge_raft", title: "Edge Raft Store", color: "#b8e3c4",
+      summary: "Offline writes on a Raspberry Pi · Rust",
+      meta: "Distributed systems",
+      tags: ["Rust", "SQLite", "Docker", "Python"],
+      text: [
+        "What happens if a Raspberry Pi loses its connection just as a write succeeds? I built a client that saves edits in SQLite and replays them through a three-node Raft cluster. A request ID keeps retries from applying the same edit twice.",
+        "I stopped nodes in Python tests to force leader changes and quorum loss, then checked that replicas caught up after a restart.",
+        "In the same repository I built a separate in-memory allocator for transformer KV cache pages. Generation counters prevent old handles from freeing pages that now belong to a new request."
+      ],
+      links: [{ label: "GitHub", url: "https://github.com/arundhatisingh17/Expert-Aware-Distributed-KV-Cache-Allocation-for-Fault-Tolerant-Mixture-of-Experts-Inference" }]
+    },
+    {
+      id: "telebot", file: "telebot", title: "TeleBot", color: "#a9d4e8",
+      summary: "A multimodal agent with memory · TypeScript",
+      meta: "Applied AI",
+      tags: ["TypeScript", "Node.js", "Kimi K2.5", "FFmpeg"],
+      text: [
+        "I built a Telegram agent that reads messages, photos and GIFs. A second model pulls out facts worth remembering and retires completed plans, so the agent can drop old messages without losing track of the conversation.",
+        "I enforce state changes in code. If the model asks for an invalid transition, the tool returns the allowed choices so the model can try again. Time limits and a reply cap keep failures from turning into loops."
+      ],
+      links: [{ label: "GitHub", url: "https://github.com/arundhatisingh17/TeleBot" }]
+    },
+    {
+      id: "bnn", file: "bnn_accelerator", title: "BNN Accelerator", color: "#c6b0f2",
+      summary: "146 → 81 cycles between images · FPGA",
+      meta: "UC San Diego · CSE 237C",
       tags: ["Vitis HLS", "C++", "Python", "FPGA"],
       text: [
-        "A binarized neural network that classifies MNIST digits, translated from a Python model into HLS C++ and targeted to an AMD AUP-ZU3 FPGA.",
-        "Most of the work was optimization: pipelining, array partitioning and narrower bit widths to bring the latency down."
+        "I built a three-layer binary neural network for handwritten digits. A C++ testbench compares every layer with Python reference outputs for 100 images, so a mismatch points to the layer where it started.",
+        "Processing two neurons per cycle and packing both results into a single 64-bit write cut the interval between images from 146 to 81 cycles in synthesis. The tradeoff was higher memory use."
+      ],
+      links: []
+    },
+    {
+      id: "flop", file: "energy_per_flop", title: "Energy-per-FLOP", color: "#f5d77a",
+      summary: "Measuring the cost of LLM inference · GPUs",
+      meta: "UW–Madison · research with Prof. Remzi Arpaci-Dusseau",
+      tags: ["vLLM", "PyTorch", "NVML", "CloudLab"],
+      text: [
+        "Research on how LLM inference should be priced. I ran experiments with vLLM and Qwen2.5-0.5B on NVIDIA V100S GPUs, using a profiling toolkit I built that pairs NVML energy readings with FLOP counts.",
+        "Energy-per-FLOP was much more consistent than per-token pricing: mispayment ratios stayed between 0.75 and 1.04, against 0.21 to 1.67 for tokens."
       ],
       links: []
     },
@@ -52,16 +87,6 @@ window.SITE = {
       text: [
         "11-tap and 128-tap FIR filters written in Vitis HLS.",
         "We explored bit widths, pipelining, loop unrolling and array partitioning to trade resources against throughput."
-      ],
-      links: []
-    },
-    {
-      id: "flop", file: "energy_per_flop", title: "Energy-per-FLOP", color: "#f5d77a",
-      meta: "UW–Madison · research with Prof. Remzi Arpaci-Dusseau",
-      tags: ["vLLM", "PyTorch", "NVML", "CloudLab"],
-      text: [
-        "Research on how LLM inference should be priced. I ran experiments with vLLM and Qwen2.5-0.5B on NVIDIA V100S GPUs, using a profiling toolkit I built that pairs NVML energy readings with FLOP counts.",
-        "Energy-per-FLOP was much more consistent than per-token pricing: mispayment ratios stayed between 0.75 and 1.04, against 0.21 to 1.67 for tokens."
       ],
       links: []
     },
@@ -86,7 +111,7 @@ window.SITE = {
       links: [{ label: "GitHub", url: "https://github.com/arundhatisingh17/distributed-systems" }]
     },
     {
-      id: "retrieval", file: "speculative_retrieval", title: "Speculative Retrieval", color: "#f6a65a",
+      id: "retrieval", archived: true, file: "speculative_retrieval", title: "Speculative Retrieval", color: "#f6a65a",
       meta: "",
       tags: ["LangGraph", "LangChain", "PyTorch"],
       text: [
@@ -106,7 +131,7 @@ window.SITE = {
       links: [{ label: "GitHub", url: "https://github.com/arundhatisingh17/Whale-Watch" }]
     },
     {
-      id: "lecture", file: "lecture_assistant", title: "Lecture assistant: fine-tuning vs. RAG", color: "#bcd08c",
+      id: "lecture", archived: true, file: "lecture_assistant", title: "Lecture assistant: fine-tuning vs. RAG", color: "#bcd08c",
       meta: "",
       tags: ["PyTorch", "PEFT/LoRA", "Haystack", "Elasticsearch", "Streamlit"],
       text: [

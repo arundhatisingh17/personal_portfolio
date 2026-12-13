@@ -12,12 +12,12 @@ const openW = {};
 function win(id, title, html, o = {}) {
   if (openW[id]) { show(id); return openW[id]; }
   const w = document.createElement("section");
-  w.className = "win"; w.tabIndex = -1; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", title);
+  w.className = "win"; w.dataset.window = id; w.tabIndex = -1; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", title);
   const W = Math.min(o.w || 420, innerWidth - 24);
   const x = o.x ?? Math.max(8, Math.min(330 + cascade * 28, innerWidth - W - 24));
   const y = o.y ?? Math.min(96 + cascade * 26, innerHeight - 300);
   if (o.x == null) cascade = (cascade + 1) % 7;
-  w._home = { x, y }; // where it opens on a computer
+  w._home = { x, y, width: o.w || 420 }; // where it opens on a computer
   // On phones the stylesheet places a new window (the max-width:640px rules in css/os.css);
   // dragging it by the title bar then sets left/top here.
   Object.assign(w.style, innerWidth <= 640 ? { width: W + "px" } : { left: x + "px", top: y + "px", width: W + "px" });
@@ -26,7 +26,7 @@ function win(id, title, html, o = {}) {
   $("#wins").appendChild(w); openW[id] = w;
   const tb = w.querySelector(".tb");
   tb.addEventListener("pointerdown", e => {
-    if (e.target.tagName === "BUTTON") return;
+    if (innerWidth <= 640 || e.target.tagName === "BUTTON") return;
     focus(id);
     const sx = e.clientX - w.offsetLeft, sy = e.clientY - w.offsetTop;
     tb.setPointerCapture(e.pointerId); tb.style.cursor = "grabbing";
@@ -34,6 +34,7 @@ function win(id, title, html, o = {}) {
     // title bar can always be grabbed again; computers keep 80px in view as before.
     const phone = innerWidth <= 640, ww = phone ? w.offsetWidth : W, keep = phone ? ww / 2 : 80;
     const mv = ev => {
+      w.dataset.dragged = "1";
       w.style.left = Math.max(-ww + keep, Math.min(innerWidth - keep, ev.clientX - sx)) + "px";
       w.style.top = Math.max(0, Math.min($("#bar").getBoundingClientRect().top - 40, ev.clientY - sy)) + "px";
     };
@@ -45,13 +46,13 @@ function win(id, title, html, o = {}) {
   // as a hover and never sends the click, so nothing inside the window could be tapped.
   w.addEventListener("pointerdown", () => { if (w.classList.contains("blur")) focus(id); });
   onTap(tb.querySelector('[data-a="x"]'), () => close(id));
-  onTap(tb.querySelector('[data-a="min"]'), () => { w.style.display = "none"; paintTasks(); });
+  onTap(tb.querySelector('[data-a="min"]'), () => { w.style.display = "none"; restoreFront(); });
   w._title = title; w._id = id;
   // The window's taskbar button is made once, here, and only restyled afterwards.
   const task = document.createElement("button"); task.textContent = title; w._task = task;
   task.onclick = () => {
     if (w.style.display === "none") show(id);
-    else if (task.classList.contains("on")) { w.style.display = "none"; paintTasks(); }
+    else if (task.classList.contains("on")) { w.style.display = "none"; restoreFront(); }
     else focus(id);
   };
   $("#tasks").appendChild(task);
@@ -66,6 +67,8 @@ function win(id, title, html, o = {}) {
 // Keep every window above the taskbar.
 function fit(w) {
   if (w.style.display === "none") return;
+  if (innerWidth <= 640) return;
+  w.style.left = Math.max(6, Math.min(w.offsetLeft, innerWidth - w.offsetWidth - 16)) + "px";
   const bt = $("#bar").getBoundingClientRect().top, h = w.offsetHeight;
   if (w.offsetTop + h > bt - 16) w.style.top = Math.max(6, bt - 16 - h) + "px";
 }
@@ -81,16 +84,19 @@ addEventListener("resize", () => {
       else if (!w.style.left) Object.assign(w.style, { left: w._home.x + "px", top: w._home.y + "px" });
     });
   }
-  Object.values(openW).forEach(fit);
+  Object.values(openW).forEach(w => {
+    if (!phoneLayout) w.style.width = Math.min(w._home.width,innerWidth-24) + "px";
+    fit(w);
+  });
 });
 function focus(id) {
   Object.entries(openW).forEach(([k, w]) => w.classList.toggle("blur", k !== id));
   openW[id].style.zIndex = ++Z; paintTasks(id);
 }
-function show(id) { openW[id].style.display = ""; focus(id); }
+function show(id) { openW[id].style.display = ""; fit(openW[id]); focus(id); }
 function close(id) {
   const w = openW[id]; if (!w) return;
-  w._onClose && w._onClose(); w._task.remove(); w.remove(); delete openW[id]; paintTasks();
+  w._onClose && w._onClose(); w._task.remove(); w.remove(); delete openW[id]; restoreFront();
 }
 // Runs fn on a click, and also directly when a finger lifts off the element. The touch path
 // does not depend on the browser turning the tap into a click, and cancels that click so fn runs once.
@@ -101,6 +107,13 @@ function onTap(el, fn) {
     if (hit !== el && !el.contains(hit)) return; // the finger slid off the button
     e.preventDefault(); fn(e);
   }, { passive: false });
+}
+function restoreFront() {
+  const next = topWindow();
+  if (next) {
+    focus(next._id);
+    next.focus({preventScroll:true});
+  } else paintTasks();
 }
 function topWindow() {
   return Object.values(openW).filter(w => w.style.display !== "none").sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
@@ -118,13 +131,17 @@ const phoneHref = () => "tel:" + S.contact.phone.join("").replace(/[^+\d]/g, "")
 
 const APPS = {
   about: () => win("about", "about_me.txt",
-    `<div class="about"><img src="${esc(S.photo)}" alt="${esc(S.name)}" width="120" height="120"><div><h3>hi, I'm ${esc(S.first)}</h3>${S.about.map(p => `<p>${esc(p)}</p>`).join("")}</div></div>
-     <p class="h4">tools I reach for</p>${tagHTML(S.skills)}<p style="margin:8px 0 0"><a href="#skills" data-open="skills">see everything in skills.exe</a></p>`,
-    { w: 520, tb: "var(--pink)" }),
+    `<div class="identity"><img src="${esc(S.photo)}" alt="" width="92" height="92"><div><h3>${esc(S.name)}</h3><strong>MS CSE · UC San Diego</strong></div></div>
+    <p class="intro">${esc(S.about[0])}</p>
+    <p class="available">Open to Summer 2027 internships</p>
+    <div class="actions"><button class="btn hot" data-open="projects">Projects →</button><a class="btn" href="${esc(S.resume)}" target="_blank" rel="noopener">Résumé ↗</a><button class="btn" data-open="contact">Contact</button></div>`,
+    { w: 494, tb: "var(--pink)" }),
 
   projects: () => win("projects", "projects/",
-    `<div class="grid">${S.projects.map(p => `<button class="ic" data-p="${esc(p.id)}">${px("folder", { y: p.color })}<span>${esc(p.file)}</span></button>`).join("")}</div>`,
-    { w: 480, tb: "var(--peach)", after: w => w.querySelectorAll("[data-p]").forEach(b => b.onclick = () => openProj(b.dataset.p)) }),
+    `<h3 class="selected">Selected work</h3>
+     ${S.projects.filter(p => p.summary).map(p => `<button class="work" data-p="${esc(p.id)}">${px("folder", { y: p.color })}<span><b>${esc(p.title)}</b><small>${esc(p.summary)}</small></span><span aria-hidden="true">›</span></button>`).join("")}
+     <details class="more"><summary>More projects</summary><div class="grid">${S.projects.filter(p => !p.summary && !p.archived).map(p => `<button class="ic" data-p="${esc(p.id)}">${px("folder", { y: p.color })}<span>${esc(p.title)}</span></button>`).join("")}</div></details>`,
+    { w: 475, tb: "var(--peach)", after: w => w.querySelectorAll("[data-p]").forEach(b => b.onclick = () => openProj(b.dataset.p)) }),
 
   experience: () => win("experience", "experience.log",
     `<ul class="xp">${S.experience.map(xpItem).join("")}</ul><p class="h4">education</p><ul class="xp">${S.education.map(xpItem).join("")}</ul>`,
@@ -184,7 +201,7 @@ function plainView(on) {
   if (on && !el.dataset.built) {
     el.innerHTML = `<div class="wrap"><button class="btn back" data-back>← back to the desktop</button>
       <h1>${esc(S.name)}</h1><p>${esc(S.tagline)}</p>${S.about.map(p => `<p>${esc(p)}</p>`).join("")}
-      <h2>Projects</h2>${S.projects.map(p => `<h3>${esc(p.title)}</h3>${p.meta ? `<p class="meta">${esc(p.meta)}</p>` : ""}<p>${p.text.map(esc).join(" ")}</p><p class="meta">${esc(p.tags.join(" · "))}${p.links.length ? " · " + p.links.map(ext).join(" · ") : ""}</p>`).join("")}
+      <h2>Projects</h2>${S.projects.filter(p => !p.archived).map(p => `<h3>${esc(p.title)}</h3>${p.meta ? `<p class="meta">${esc(p.meta)}</p>` : ""}<p>${p.text.map(esc).join(" ")}</p><p class="meta">${esc(p.tags.join(" · "))}${p.links.length ? " · " + p.links.map(ext).join(" · ") : ""}</p>`).join("")}
       <h2>Experience</h2>${S.experience.map(x => `<h3>${esc(x.role)}</h3><p class="meta">${esc([x.where, x.when].filter(Boolean).join(" · "))}</p>${x.what || x.link ? `<p>${esc(x.what || "")}${x.link ? " " + ext(x.link) : ""}</p>` : ""}`).join("")}
       <h2>Education</h2>${S.education.map(x => `<h3>${esc(x.role)}</h3><p class="meta">${esc(x.where)} · ${esc(x.when)}</p>`).join("")}
       <h2>Skills</h2>${S.skillGroups.map(g => `<p><b>${esc(g.label)}:</b> ${esc(g.items.join(", "))}</p>`).join("")}
@@ -273,39 +290,30 @@ function startWallpaper(animate = true) {
 }
 
 /* ---------- boot ---------- */
-// On computers the site opens with about_me.txt and projects/ set diagonally (see welcome()).
-// Narrower screens (phones) open about_me.txt alone: there every window fills the width
-// at the top, so a second window would cover it completely.
-// Set to false to start with an empty desktop on every screen size.
+// Keep the introduction and selected work clear of each other and the launcher.
 const OPEN_ON_LOAD = true;
-// about_me.txt sits up and to the left; projects/ sits down and to the right, in front,
-// covering only about_me's bottom-right corner. The pair is centred in the free space
-// beside the desktop icons and above the taskbar. On small screens the overlap grows so
-// both windows still fit.
 function welcome() {
   const a = APPS.about(), p = APPS.projects();
   cascade = 0;
-  const set = [];
-  const place = (w, x, y) => { w.style.left = Math.round(x) + "px"; w.style.top = Math.round(y) + "px"; fit(w); set.push(w.style.left + w.style.top); };
-  const lay = () => {
-    // If someone has already dragged either window, leave them where they are.
-    if (set.length && (set[0] !== a.style.left + a.style.top || set[1] !== p.style.left + p.style.top)) return;
-    set.length = 0;
-    const wa = a.offsetWidth, ha = a.offsetHeight, wp = p.offsetWidth, hp = p.offsetHeight;
-    // Room to the right of and below each window for its stacked shadow.
-    const T = 16, B = $("#bar").getBoundingClientRect().top - 24, R = innerWidth - 28;
-    let L = $("#icons").getBoundingClientRect().right + 28;
-    let ox = 44, oy = 110;                         // preferred overlap, across and down
-    if (wa + wp - ox > R - L) L = 16;              // narrow screen: let the pair cover the icons
-    ox = Math.max(ox, wa + wp - (R - L));
-    oy = Math.max(oy, ha + hp - (B - T));
-    const x = L + Math.max(0, (R - L - (wa + wp - ox)) / 2);
-    const y = T + Math.max(0, (B - T - (ha + hp - oy)) / 2);
-    place(a, x, y); place(p, x + wa - ox, y + ha - oy);
-  };
-  lay();
-  // Window heights can change once the pixel fonts arrive, so lay them out again then.
-  if (document.fonts) document.fonts.ready.then(lay);
+  function layout() {
+    if (!a.isConnected || !p.isConnected || innerWidth < 980) return;
+    const left = $("#icons").getBoundingClientRect().right + 25;
+    const available = innerWidth - left - 28;
+    const width = Math.min(490, Math.floor((available - 26) / 2));
+    const start = left + (available - 2 * width - 26) / 2;
+    const height = $("#bar").offsetTop;
+    [a,p].forEach((w,i) => {
+      if (w.dataset.dragged || w.style.display === "none") return;
+      w.style.width = width + "px";
+      w.style.left = Math.round(start + i * (width + 26)) + "px";
+      const offset = Math.min(80, height * .1);
+      w.style.top = Math.max(12, (height - w.offsetHeight) / 2 + (i ? offset : -offset)) + "px";
+      fit(w);
+    });
+  }
+  layout();
+  document.fonts.ready.then(layout);
+  addEventListener("resize", layout);
 }
 // A link such as /#projects or /#plain opens that app straight away.
 function openFromHash() {
@@ -323,14 +331,15 @@ function boot() {
     clearInterval(iv); clearInterval(meow); b.remove(); startWallpaper();
     if (location.hash.length > 1) openFromHash();
     // On computers about_me.txt and projects/ open as a welcome. Phones open about_me.txt alone.
-    else if (OPEN_ON_LOAD) innerWidth >= 760 ? welcome() : APPS.about();
+    else if (OPEN_ON_LOAD) innerWidth >= 980 ? welcome() : APPS.about();
   };
   // The loading screen plays on a first visit only; after that the desktop opens straight away.
   let seen = false;
   try { seen = !!localStorage.getItem("arundhatiOS.booted"); localStorage.setItem("arundhatiOS.booted", "1"); } catch (_) {}
-  if (seen || matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
+  if (location.hash || seen || matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
   b.onclick = done;
+  b.onkeydown = e => { if (["Escape", "Enter", " "].includes(e.key)) done(); };
   meow = setInterval(() => cat.classList.toggle("open"), 420);
-  iv = setInterval(() => { v += 3.4; bar.style.width = Math.min(v, 100) + "%"; if (v >= 110) done(); }, 60);
+  iv = setInterval(() => { v += 5; bar.style.width = Math.min(v, 100) + "%"; if (v >= 105) done(); }, 42);
 }
 boot();
