@@ -80,7 +80,11 @@ function win(id, title, html, o = {}) {
   // A link with data-open="<app>" inside a window opens that app.
   w.querySelectorAll("[data-open]").forEach(a => a.onclick = e => { e.preventDefault();
     const app = APPS[a.dataset.open]();
-    if (a.dataset.open === "intro") app.querySelector("video").play().catch(() => {}); });
+    if (a.dataset.open === "intro") {
+      const player = app.querySelector("video");
+      player.preload = "auto";
+      player.play().catch(() => { player.controls = true; });
+    } });
   o.after && o.after(w);
   fit(w); new ResizeObserver(() => fit(w)).observe(w);
   w.focus({ preventScroll: true });
@@ -159,19 +163,37 @@ const xpItem = x => `<li><b>${esc(x.role)}</b><i>${esc([x.where, x.when].filter(
 const phoneText = () => S.contact.phone.join(" ").replace(") ", ") ").replace(/(\d{3}) (\d{4})$/, "$1-$2");
 const phoneHref = () => "tel:" + S.contact.phone.join("").replace(/[^+\d]/g, "");
 
-const APPS = {
-  intro: () => win("intro", "meet_arundhati.mp4",
-    `<video controls playsinline preload="none" poster="assets/intro.jpg?v=2" aria-label="Arundhati Singh introduces her work">
+function introPlayer() {
+  const template = document.createElement("template");
+  template.innerHTML = `<video controls playsinline preload="none" poster="assets/intro.jpg?v=2" aria-label="Arundhati Singh introduces her work">
+       <source media="(max-width: 640px), (pointer: coarse)" src="assets/intro-mobile.mp4" type="video/mp4">
        <source src="assets/intro.mp4?v=3" type="video/mp4">
        <track default kind="captions" src="assets/intro.vtt?v=3" srclang="en" label="English">
        <a href="assets/intro.mp4?v=3">Watch my introduction</a>
-     </video>
-     <div class="video-links"><button class="btn hot" data-open="projects">Projects →</button><button class="btn" data-open="contact">Contact</button></div>`,
+     </video>`;
+  return document.adoptNode(template.content.firstElementChild);
+}
+// Keep the same media element through the tap so buffered data is reused.
+let readyIntro;
+if (matchMedia("(max-width: 640px), (pointer: coarse)").matches && !navigator.connection?.saveData) {
+  readyIntro = introPlayer();
+  readyIntro.preload = "metadata";
+  readyIntro.load();
+}
+
+const APPS = {
+  intro: () => win("intro", "meet_arundhati.mp4",
+    `<div class="video-links"><button class="btn hot" data-open="projects">Projects →</button><button class="btn" data-open="contact">Contact</button></div>`,
     { w: 610, x: Math.max(8,(innerWidth-610)/2), y: Math.max(8,(innerHeight-625)/2), tb: "var(--lilac)",
-      after: w => { w._onClose = pauseIntro; } }),
+      after: w => {
+        const player = readyIntro || introPlayer();
+        readyIntro = null;
+        w.querySelector(".body").prepend(player);
+        w._onClose = pauseIntro;
+      } }),
 
   about: () => win("about", "about_me.txt",
-    `<div class="identity"><button class="intro-photo" data-open="intro" aria-label="Play my introduction"><img src="assets/intro.jpg?v=2" alt="" width="98" height="98"><span aria-hidden="true">▶</span></button><div><h3>${esc(S.name)}</h3><strong>MS CSE · UC San Diego</strong><button class="watch" data-open="intro">Watch my intro · 1:27</button></div></div>
+    `<div class="identity"><button class="intro-photo" data-open="intro" aria-label="Play my introduction"><img src="assets/intro-portrait.jpg" alt="" width="98" height="98"><span aria-hidden="true">▶</span></button><div><h3>${esc(S.name)}</h3><strong>MS CSE · UC San Diego</strong><button class="watch" data-open="intro">Watch my intro · 1:27</button></div></div>
     <p class="intro">${esc(S.about[0])}</p>
     <p class="available">Open to Summer 2027 internships</p>
     <div class="actions"><button class="btn hot" data-open="projects">Projects →</button><a class="btn" href="${esc(S.resume)}" target="_blank" rel="noopener">Résumé ↗</a><button class="btn" data-open="contact">Contact</button></div>`,
