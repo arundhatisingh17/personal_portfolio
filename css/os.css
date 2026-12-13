@@ -268,3 +268,24 @@ a.btn{text-decoration:none;color:var(--ink);display:inline-block}
  #tasks{touch-action:pan-x}
  .win .tb button::after{inset:-4px}
 }
+
+/* A paused introduction under the bio, only on roomy mouse-driven desktops. */
+@media(min-width:980px) and (min-height:600px) and (hover:hover) and (pointer:fine){
+ .with-player .intro-photo,.with-player .watch,.welcome-player .video-links{display:none}
+ .with-player .body{padding:16px 20px}
+ .with-player .intro{margin:10px 0;font-size:17px;line-height:1.35}
+ .with-player .available{margin-bottom:12px}
+ .welcome-player video{background:#332733}
+ .welcome-player .body{position:relative}
+ .start-intro{position:absolute;inset:0;width:100%;border:0;background:linear-gradient(transparent 62%,#21152188);display:flex;align-items:end;justify-content:center;padding:0 0 5%;color:var(--ink)}
+ .start-intro span{background:var(--butter);border:2px solid var(--ink);border-radius:6px;box-shadow:3px 3px var(--ink);padding:8px 16px;font:500 17px "Pixelify Sans",monospace}
+ .start-intro:hover span,.start-intro:focus-visible span{background:var(--mint);transform:translateY(-2px)}
+ .start-intro:focus-visible{outline:3px solid var(--butter);outline-offset:-5px}
+}
+@media(min-width:980px) and (max-height:710px){
+ .with-player .body{padding:10px 16px}
+ .with-player .identity h3{font-size:28px}
+ .with-player .intro{font-size:16px;margin:6px 0}
+ .with-player .available{margin-bottom:8px}
+ .with-player .actions .btn{padding:5px 10px}
+}

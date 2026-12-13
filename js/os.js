@@ -161,17 +161,17 @@ const phoneHref = () => "tel:" + S.contact.phone.join("").replace(/[^+\d]/g, "")
 
 const APPS = {
   intro: () => win("intro", "meet_arundhati.mp4",
-    `<video controls playsinline preload="metadata" poster="assets/intro.jpg" aria-label="Arundhati Singh introduces her work">
-       <source src="assets/intro.mp4" type="video/mp4">
-       <track default kind="captions" src="assets/intro.vtt" srclang="en" label="English">
-       <a href="assets/intro.mp4">Watch my introduction</a>
+    `<video controls playsinline preload="none" poster="assets/intro.jpg?v=2" aria-label="Arundhati Singh introduces her work">
+       <source src="assets/intro.mp4?v=2" type="video/mp4">
+       <track default kind="captions" src="assets/intro.vtt?v=2" srclang="en" label="English">
+       <a href="assets/intro.mp4?v=2">Watch my introduction</a>
      </video>
      <div class="video-links"><button class="btn hot" data-open="projects">Projects →</button><button class="btn" data-open="contact">Contact</button></div>`,
     { w: 610, x: Math.max(8,(innerWidth-610)/2), y: Math.max(8,(innerHeight-625)/2), tb: "var(--lilac)",
       after: w => { w._onClose = pauseIntro; } }),
 
   about: () => win("about", "about_me.txt",
-    `<div class="identity"><button class="intro-photo" data-open="intro" aria-label="Play my introduction"><img src="assets/intro.jpg" alt="" width="98" height="98"><span aria-hidden="true">▶</span></button><div><h3>${esc(S.name)}</h3><strong>MS CSE · UC San Diego</strong><button class="watch" data-open="intro">Watch my intro · 1:10</button></div></div>
+    `<div class="identity"><button class="intro-photo" data-open="intro" aria-label="Play my introduction"><img src="assets/intro.jpg?v=2" alt="" width="98" height="98"><span aria-hidden="true">▶</span></button><div><h3>${esc(S.name)}</h3><strong>MS CSE · UC San Diego</strong><button class="watch" data-open="intro">Watch my intro · 1:39</button></div></div>
     <p class="intro">${esc(S.about[0])}</p>
     <p class="available">Open to Summer 2027 internships</p>
     <div class="actions"><button class="btn hot" data-open="projects">Projects →</button><a class="btn" href="${esc(S.resume)}" target="_blank" rel="noopener">Résumé ↗</a><button class="btn" data-open="contact">Contact</button></div>`,
@@ -241,7 +241,7 @@ function plainView(on) {
   const el = $("#plain");
   if (on && !el.dataset.built) {
     el.innerHTML = `<div class="wrap"><button class="btn back" data-back>← back to the desktop</button>
-      <h1>${esc(S.name)}</h1><p>${esc(S.tagline)}</p><p><a href="#intro" data-intro>Watch my introduction (1:10)</a></p>${S.about.map(p => `<p>${esc(p)}</p>`).join("")}
+      <h1>${esc(S.name)}</h1><p>${esc(S.tagline)}</p><p><a href="#intro" data-intro>Watch my introduction (1:39)</a></p>${S.about.map(p => `<p>${esc(p)}</p>`).join("")}
       <h2>Projects</h2>${S.projects.filter(p => !p.archived).map(p => `<h3>${esc(p.title)}</h3>${p.meta ? `<p class="meta">${esc(p.meta)}</p>` : ""}<p>${p.text.map(esc).join(" ")}</p><p class="meta">${esc(p.tags.join(" · "))}${p.links.length ? " · " + p.links.map(ext).join(" · ") : ""}</p>`).join("")}
       <h2>Experience</h2>${S.experience.map(x => `<h3>${esc(x.role)}</h3><p class="meta">${esc([x.where, x.when].filter(Boolean).join(" · "))}</p>${x.what || x.link ? `<p>${esc(x.what || "")}${x.link ? " " + ext(x.link) : ""}</p>` : ""}`).join("")}
       <h2>Education</h2>${S.education.map(x => `<h3>${esc(x.role)}</h3><p class="meta">${esc(x.where)} · ${esc(x.when)}</p>`).join("")}
@@ -341,26 +341,75 @@ function startWallpaper(animate = true) {
 const OPEN_ON_LOAD = true;
 function welcome() {
   const a = APPS.about(), p = APPS.projects();
+  const desktop = matchMedia("(min-width:980px) and (min-height:600px) and (hover:hover) and (pointer:fine)");
+  const v = desktop.matches ? APPS.intro() : null;
+  if (v) {
+    v.classList.add("welcome-player");
+    const video = v.querySelector("video");
+    video.preload = "none";
+    video.controls = false;
+    const play = document.createElement("button");
+    play.className = "start-intro";
+    play.innerHTML = '<span>▶ &nbsp;Watch my intro · 1:39</span>';
+    video.after(play);
+    video.addEventListener("play", () => {
+      video.controls = true;
+      play.remove();
+    }, {once:true});
+    play.onclick = () => {
+      video.controls = true;
+      play.remove();
+      video.play().catch(() => {});
+    };
+  }
   cascade = 0;
   function layout() {
-    if (!a.isConnected || !p.isConnected || innerWidth < 980) return;
+    if (v?.isConnected && !desktop.matches && v.querySelector(".start-intro")) {
+      close("intro");
+      return;
+    }
+    const featured = desktop.matches && v?.isConnected && v.style.display !== "none";
+    a.classList.toggle("with-player", !!featured);
+    if (innerWidth < 980) return;
     const left = $("#icons").getBoundingClientRect().right + 25;
-    const available = innerWidth - left - 28;
-    const width = Math.min(490, Math.floor((available - 26) / 2));
-    const start = left + (available - 2 * width - 26) / 2;
+    const gap = 26, available = innerWidth - left - 28;
+    const width = Math.min(490, Math.floor((available - gap) / 2));
+    const start = left + (available - 2 * width - gap) / 2;
     const height = $("#bar").offsetTop;
-    [a,p].forEach((w,i) => {
-      if (w.dataset.dragged || w.style.display === "none") return;
-      w.style.width = width + "px";
-      w.style.left = Math.round(start + i * (width + 26)) + "px";
-      const offset = Math.min(80, height * .1);
-      w.style.top = Math.max(12, (height - w.offsetHeight) / 2 + (i ? offset : -offset)) + "px";
+    const place = (w,x,y) => {
+      if (!w.isConnected || w.dataset.dragged || w.style.display === "none") return;
+      w.style.left = Math.round(x) + "px";
+      w.style.top = Math.round(y) + "px";
       fit(w);
-    });
+    };
+    a.style.width = p.style.width = width + "px";
+    const offset = Math.min(80, height * .1);
+    if (featured) {
+      const ah = a.isConnected && a.style.display !== "none" ? a.offsetHeight + gap : 0;
+      const vw = Math.min(width, Math.max(272, Math.floor((height - ah - 84)*4/3)));
+      if (!v.dataset.dragged) v.style.width = vw + "px";
+      const top = Math.max(10, (height - ah - v.offsetHeight) / 2);
+      place(a, start, top);
+      place(v, start + (width - vw)/2, top + ah);
+    } else {
+      place(a, start, Math.max(12,(height - a.offsetHeight)/2 - offset));
+    }
+    place(p, start + width + gap, Math.max(12,(height - p.offsetHeight)/2 + (featured ? 0 : offset)));
   }
   layout();
   document.fonts.ready.then(layout);
   addEventListener("resize", layout);
+  if (v) {
+    let hidden = false;
+    const observer = new MutationObserver(() => {
+      if (hidden !== (v.style.display === "none")) {
+        hidden = !hidden;
+        layout();
+      }
+    });
+    observer.observe(v, {attributes:true,attributeFilter:["style"]});
+    v._onClose = () => { pauseIntro(); observer.disconnect(); requestAnimationFrame(layout); };
+  }
 }
 // A link such as /#projects or /#plain opens that app straight away.
 function openFromHash() {
@@ -377,7 +426,7 @@ function boot() {
     if (!b.isConnected) return;
     clearInterval(iv); clearInterval(meow); b.remove(); startWallpaper();
     if (location.hash.length > 1) openFromHash();
-    // On computers about_me.txt and projects/ open as a welcome. Phones open about_me.txt alone.
+    // Phones open just the profile. Desktop visitors also see selected work and a paused intro.
     else if (OPEN_ON_LOAD) innerWidth >= 980 ? welcome() : APPS.about();
   };
   // The loading screen plays on a first visit only; after that the desktop opens straight away.
