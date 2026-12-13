@@ -215,19 +215,6 @@ const APPS = {
       : `<h3>resume.pdf</h3><p>I'm updating the PDF. For the latest copy, email me at <a href="mailto:${esc(S.contact.emails[0])}">${esc(S.contact.emails[0])}</a>.</p><p>Meanwhile, <a href="#experience" data-open="experience">experience.log</a> has the short version.</p>`,
     { w: 340 }),
 
-  portrait: (pos = {}) => {
-    const W = Math.min(420, innerWidth - 56);
-    return win("portrait", "portrait.exe",
-      `<canvas class="pcv" role="img" aria-label="Arundhati smiling in front of trees and the ocean, drawn in text symbols"></canvas>
-       <div class="cap"><span>me, drawn in <b class="sym">+ - ? * %</b> and friends</span><button class="btn" data-r>redraw</button></div>`,
-      { w: W + 36, tb: "var(--lilac)", ...pos, after: w => {
-        const cv = w.querySelector("canvas");
-        symbolPortrait(cv, W, W, true);
-        w.querySelector("[data-r]").onclick = () => symbolPortrait(cv, W, W, true);
-        w._onClose = () => stopArt(cv);
-      } });
-  },
-
   contact: () => win("contact", "hire_arundhati.exe",
     `<h3>Hire ${esc(S.first)}?</h3><p>${esc(S.about[S.about.length - 1])}</p>
      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn hot" id="yes">Yes!</button><button class="btn" id="later">Remind me later</button></div>
@@ -285,7 +272,7 @@ function plainView(on) {
 /* ---------- desktop icons, start menu, taskbar ---------- */
 const ICONS = [
   ["about", "about_me.txt", "doc"], ["projects", "projects/", "folder", { y: "#b9a3e3" }], ["experience", "experience.log", "doc", { c: "#b8e3c4" }],
-  ["resume", "resume.pdf", "doc", { c: "#f4b6c2" }], ["portrait", "portrait.exe", "pic"],
+  ["resume", "resume.pdf", "doc", { c: "#f4b6c2" }],
   ["contact", "hire_me.exe", "heart"], ["skills", "skills.exe", "pc"], ["trash", "trash", "trash"]
 ];
 ICONS.forEach(([id, label, icon, swap]) => {
@@ -297,7 +284,7 @@ ICONS.forEach(([id, label, icon, swap]) => {
 
 const menu = document.createElement("div"); menu.id = "menu"; menu.hidden = true;
 menu.innerHTML = `<header>ArundhatiOS ✿</header>` +
-  [["about", "About me"], ["intro", "Watch my intro"], ["projects", "Projects"], ["experience", "Experience"], ["resume", "Resume"], ["portrait", "Portrait"], ["skills", "Skills"], ["contact", "Contact"], ["plain", "Plain view"]]
+  [["about", "About me"], ["intro", "Watch my intro"], ["projects", "Projects"], ["experience", "Experience"], ["resume", "Resume"], ["skills", "Skills"], ["contact", "Contact"], ["plain", "Plain view"]]
     .map(([a, l]) => `<button data-a="${a}">${l}</button>`).join("") + `<button data-a="sleep">Sleep…</button>`;
 document.body.appendChild(menu);
 $("#start").onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; $("#start").setAttribute("aria-expanded", String(!menu.hidden)); };
@@ -341,22 +328,6 @@ function tick() { $("#clock").textContent = new Date().toLocaleTimeString("en-US
 tick(); setInterval(tick, 15000);
 
 /* ---------- wallpaper ---------- */
-// Every screen gets the animated sky. Set PHONE_WALLPAPER to "portrait" to show the symbol portrait
-// across the bottom of phone screens instead.
-const PHONE_WALLPAPER = "sky";
-const PHONE_PORTRAIT_SHARE = 0.4; // with "portrait": how much of a phone screen's height it covers
-function startWallpaper(animate = true) {
-  const cv = $("#wall"), desk = $("#desk"), W = desk.clientWidth, H = desk.clientHeight;
-  if (W <= 640 && PHONE_WALLPAPER === "portrait") {
-    cancelAnimationFrame(skyRaf); skyS = null;
-    const h = Math.round(H * PHONE_PORTRAIT_SHARE);
-    cv.style.cssText = "top:auto;bottom:0;left:0;image-rendering:auto";
-    symbolPortrait(cv, W, h, animate, { crop: cropFor(W / h), fadeTop: 0.18 });
-  } else {
-    stopArt(cv); cv._tok = (cv._tok || 0) + 1; cv.style.cssText = "";
-    startSky();
-  }
-}
 
 /* ---------- boot ---------- */
 // Keep the introduction and selected work clear of each other and the launcher.
@@ -446,7 +417,7 @@ function boot() {
   cat.innerHTML = `<span class="sit">${px("catSit")}</span><span class="mid">${px("catMeow")}</span><span class="meow">meow!</span>`;
   const done = () => {
     if (!b.isConnected) return;
-    clearInterval(iv); clearInterval(meow); b.remove(); startWallpaper();
+    clearInterval(iv); clearInterval(meow); b.remove(); startSky();
     if (location.hash.length > 1) openFromHash();
     // Phones open just the profile. Desktop visitors also see selected work and a paused intro.
     else if (OPEN_ON_LOAD) innerWidth >= 980 ? welcome() : APPS.about();

@@ -1,3 +1,4 @@
+const mkc=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return c},c01=v=>Math.max(0,Math.min(1,v));
 /* ---------- animated dusk sky wallpaper (original pixel art, drawn in code) ---------- */
 const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 const SKY={grad:["#8d86d8","#a898e2","#c8a8e2","#e8b6d8","#f7c2c6","#fcd6b8"].map(hex),far:["#a892dc","#c4a2e0","#e0aed8"].map(hex),near:["#9c88d2","#bb9cda","#e3abd0","#f8c8d4","#fff1e6"].map(hex),sea:["#8f8cd6","#817ecc","#7572c4"].map(hex),warm:hex("#fbd0c0"),land:hex("#4a3357"),land2:hex("#3b2a33"),moon:hex("#fff4e2"),light:"#f8dc86",star:"#fff6e6",glint:"#fff1e6"};
@@ -55,4 +56,4 @@ let skyS=null,skyRaf=0,skyLast=0,skyRz=0;
 function startSky(){cancelAnimationFrame(skyRaf);skyS=buildSky();if(!skyS)return;skyS.draw(performance.now()/1000);
  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
  const loop=now=>{skyRaf=requestAnimationFrame(loop);if(now-skyLast<110)return;skyLast=now;skyS.draw(now/1000)};skyRaf=requestAnimationFrame(loop)}
-addEventListener("resize",()=>{clearTimeout(skyRz);skyRz=setTimeout(()=>{if(!$("#boot"))(window.startWallpaper?startWallpaper(false):startSky())},220)});
+addEventListener("resize",()=>{clearTimeout(skyRz);skyRz=setTimeout(()=>{if(!$("#boot"))startSky()},220)});

@@ -131,8 +131,6 @@ a.btn{text-decoration:none;color:var(--ink);display:inline-block}
 .body{min-height:0;flex:0 1 auto}
 .tag+p,.tag+.links2{margin-top:6px}
 .grid .ic span{overflow-wrap:anywhere;max-width:100%}
-/* On phones the portrait is the first icon, since it does not open by itself there. */
-@media (max-width:640px){#icons .ic[data-app="portrait"]{order:-1}}
 .sk{padding:10px 0 4px;border-top:2px dashed rgba(59,42,51,.25)}
 .sk:first-child{border-top:0;padding-top:0}
 .sk b{font:500 15px "Pixelify Sans",monospace;display:block;margin-bottom:6px}
@@ -210,7 +208,6 @@ a.btn{text-decoration:none;color:var(--ink);display:inline-block}
  #icons{grid-template-rows:none;left:8px;right:8px;gap:8px 2px;top:10px}
  #icons .ic{min-width:0}
  #icons .ic span{font-size:13px}
- #icons .ic[data-app=portrait]{order:0}
  #icons .ic[data-app=resume]{order:-1}
  .win{width:calc(100vw - 32px)!important;left:11px;top:100px;max-height:calc(100dvh - var(--bar) - 122px);box-shadow:4px 4px var(--sage),4px 4px 0 2px var(--ink),8px 8px var(--lilac),8px 8px 0 2px var(--ink)}
  .win.blur{visibility:hidden}
