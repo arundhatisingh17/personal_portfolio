@@ -162,16 +162,16 @@ const phoneHref = () => "tel:" + S.contact.phone.join("").replace(/[^+\d]/g, "")
 const APPS = {
   intro: () => win("intro", "meet_arundhati.mp4",
     `<video controls playsinline preload="none" poster="assets/intro.jpg?v=2" aria-label="Arundhati Singh introduces her work">
-       <source src="assets/intro.mp4?v=2" type="video/mp4">
-       <track default kind="captions" src="assets/intro.vtt?v=2" srclang="en" label="English">
-       <a href="assets/intro.mp4?v=2">Watch my introduction</a>
+       <source src="assets/intro.mp4?v=3" type="video/mp4">
+       <track default kind="captions" src="assets/intro.vtt?v=3" srclang="en" label="English">
+       <a href="assets/intro.mp4?v=3">Watch my introduction</a>
      </video>
      <div class="video-links"><button class="btn hot" data-open="projects">Projects →</button><button class="btn" data-open="contact">Contact</button></div>`,
     { w: 610, x: Math.max(8,(innerWidth-610)/2), y: Math.max(8,(innerHeight-625)/2), tb: "var(--lilac)",
       after: w => { w._onClose = pauseIntro; } }),
 
   about: () => win("about", "about_me.txt",
-    `<div class="identity"><button class="intro-photo" data-open="intro" aria-label="Play my introduction"><img src="assets/intro.jpg?v=2" alt="" width="98" height="98"><span aria-hidden="true">▶</span></button><div><h3>${esc(S.name)}</h3><strong>MS CSE · UC San Diego</strong><button class="watch" data-open="intro">Watch my intro · 1:39</button></div></div>
+    `<div class="identity"><button class="intro-photo" data-open="intro" aria-label="Play my introduction"><img src="assets/intro.jpg?v=2" alt="" width="98" height="98"><span aria-hidden="true">▶</span></button><div><h3>${esc(S.name)}</h3><strong>MS CSE · UC San Diego</strong><button class="watch" data-open="intro">Watch my intro · 1:27</button></div></div>
     <p class="intro">${esc(S.about[0])}</p>
     <p class="available">Open to Summer 2027 internships</p>
     <div class="actions"><button class="btn hot" data-open="projects">Projects →</button><a class="btn" href="${esc(S.resume)}" target="_blank" rel="noopener">Résumé ↗</a><button class="btn" data-open="contact">Contact</button></div>`,
@@ -241,7 +241,7 @@ function plainView(on) {
   const el = $("#plain");
   if (on && !el.dataset.built) {
     el.innerHTML = `<div class="wrap"><button class="btn back" data-back>← back to the desktop</button>
-      <h1>${esc(S.name)}</h1><p>${esc(S.tagline)}</p><p><a href="#intro" data-intro>Watch my introduction (1:39)</a></p>${S.about.map(p => `<p>${esc(p)}</p>`).join("")}
+      <h1>${esc(S.name)}</h1><p>${esc(S.tagline)}</p><p><a href="#intro" data-intro>Watch my introduction (1:27)</a></p>${S.about.map(p => `<p>${esc(p)}</p>`).join("")}
       <h2>Projects</h2>${S.projects.filter(p => !p.archived).map(p => `<h3>${esc(p.title)}</h3>${p.meta ? `<p class="meta">${esc(p.meta)}</p>` : ""}<p>${p.text.map(esc).join(" ")}</p><p class="meta">${esc(p.tags.join(" · "))}${p.links.length ? " · " + p.links.map(ext).join(" · ") : ""}</p>`).join("")}
       <h2>Experience</h2>${S.experience.map(x => `<h3>${esc(x.role)}</h3><p class="meta">${esc([x.where, x.when].filter(Boolean).join(" · "))}</p>${x.what || x.link ? `<p>${esc(x.what || "")}${x.link ? " " + ext(x.link) : ""}</p>` : ""}`).join("")}
       <h2>Education</h2>${S.education.map(x => `<h3>${esc(x.role)}</h3><p class="meta">${esc(x.where)} · ${esc(x.when)}</p>`).join("")}
@@ -350,7 +350,7 @@ function welcome() {
     video.controls = false;
     const play = document.createElement("button");
     play.className = "start-intro";
-    play.innerHTML = '<span>▶ &nbsp;Watch my intro · 1:39</span>';
+    play.innerHTML = '<span>▶ &nbsp;Watch my intro · 1:27</span>';
     video.after(play);
     video.addEventListener("play", () => {
       video.controls = true;
