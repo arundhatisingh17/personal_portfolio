@@ -324,7 +324,7 @@ const pet = $("#pet"); let awake = false;
 function paintPet() { pet.innerHTML = px("cat") + (awake ? `<span class="say">mrrp!</span>` : `<span class="zz">z</span>`); }
 paintPet();
 pet.onclick = () => { awake = true; paintPet(); setTimeout(() => { awake = false; paintPet(); }, 1600); };
-function tick() { $("#clock").textContent = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Los_Angeles" }).toLowerCase(); }
+function tick() { $("#clock").textContent = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).toLowerCase(); }
 tick(); setInterval(tick, 15000);
 
 /* ---------- wallpaper ---------- */
